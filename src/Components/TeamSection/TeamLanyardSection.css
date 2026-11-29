@@ -1,0 +1,81 @@
+/* Team Lanyard Section - Clean Default Theme */
+
+.team-lanyard-section {
+  position: relative;
+  width: 100%;
+  background-color: #ffffff;
+  overflow: visible;
+}
+
+/* Horizontal scroll container with hidden scrollbars */
+.team-scroll-container {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  padding-bottom: 0.75rem;
+  padding-top: 0.5rem;
+  touch-action: pan-x pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.team-scroll-container:active {
+  cursor: grabbing;
+}
+
+/* Hide scrollbar completely */
+.team-scroll-container::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Lanyard Column Container */
+.team-lanyard-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* 3D Lanyard Box */
+.team-lanyard-viewport {
+  position: relative;
+  width: 100%;
+  height: 480px;
+  max-width: 330px;
+  margin: 0 auto;
+  touch-action: pan-x pan-y;
+}
+
+@media (min-width: 640px) {
+  .team-lanyard-viewport {
+    height: 520px;
+    max-width: 360px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .team-lanyard-viewport {
+    height: 560px;
+    max-width: 400px;
+  }
+}
+
+/* Wheel rotation animation matching Events section */
+@keyframes wheelRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.wheel-rotate-slow {
+  animation: wheelRotate 10s linear infinite;
+}

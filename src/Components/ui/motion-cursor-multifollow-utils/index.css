@@ -1,0 +1,11 @@
+.cursor-stage {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+}
+
+@media (pointer: coarse) {
+  [data-cursor] {
+    display: none !important;
+  }
+}
