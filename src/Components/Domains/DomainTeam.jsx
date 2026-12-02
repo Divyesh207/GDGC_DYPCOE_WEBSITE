@@ -1,6 +1,9 @@
 import React from "react";
 import ProfileCard from "@/Components/ProfileCard/ProfileCard";
 import { Users, Crown } from "lucide-react";
+import { isRealLink, isRealName } from "@/data/site";
+
+const real = (people) => people.filter((p) => isRealName(p?.name)).map((p) => ({ ...p, linkedin: isRealLink(p.linkedin) ? p.linkedin : undefined, github: isRealLink(p.github) ? p.github : undefined }));
 
 function DomainTeam({ team, domainColor = "#4285F4" }) {
   if (!team) {
@@ -18,14 +21,24 @@ function DomainTeam({ team, domainColor = "#4285F4" }) {
   }
 
   // Extract leads (support leads array or lead/coLead objects)
-  const leads = team.leads
+  const leads = real(team.leads
     ? team.leads
     : [
         ...(team.lead ? (Array.isArray(team.lead) ? team.lead : [team.lead]) : []),
         ...(team.coLead ? (Array.isArray(team.coLead) ? team.coLead : [team.coLead]) : [])
-      ];
+      ]);
 
-  const members = team.members || [];
+  const members = real(team.members || []);
+
+  if (!leads.length && !members.length) {
+    return (
+      <section className="mb-12">
+        <div className="bg-secondary rounded-2xl p-8 text-center text-muted-foreground border border-dashed border-border">
+          The team roster is being finalised and will appear here once confirmed.
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="mb-16">

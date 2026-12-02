@@ -1,0 +1,53 @@
+/* ---------- scroll progress ---------- */
+.scroll-progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 60; pointer-events: none; transform-origin: 0 50%; transform: scaleX(0);
+    background: linear-gradient(90deg, #4285F4, #34A853 33%, #FBBC04 66%, #EA4335); }
+@supports (animation-timeline: scroll()) {
+    .scroll-progress { animation: progress-grow linear both; animation-timeline: scroll(root); }
+}
+@keyframes progress-grow { to { transform: scaleX(1); } }
+
+/* ---------- magnetic buttons: the translate is set from JS, this makes it spring ---------- */
+@media (hover: hover) { .btn { transition: translate 260ms cubic-bezier(.2,.9,.3,1.3), transform var(--d-instant) var(--ease-out), box-shadow var(--d-quick) var(--ease-out), border-color var(--d-quick), background var(--d-quick); } }
+
+/* ---------- team ticker ---------- */
+.ticker { overflow: hidden; border-block: 1px solid var(--line); padding: 18px 0; background: var(--paper);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.ticker__track { display: flex; width: max-content; animation: ticker 60s linear infinite; transform: skewX(var(--skew, 0deg)); }
+.ticker:hover .ticker__track { animation-play-state: paused; }
+.ticker__row { display: flex; gap: clamp(28px, 4vw, 56px); padding-right: clamp(28px, 4vw, 56px); }
+.ticker__item { display: inline-flex; align-items: baseline; gap: 4px; font: 600 clamp(22px, 3.2vw, 44px)/1.1 var(--font-sans-stack); letter-spacing: -.03em; white-space: nowrap; color: var(--ink); transition: color var(--d-base); }
+.ticker__item i { font: 500 .7em/1 var(--font-mono-stack); font-style: normal; color: var(--c); }
+.ticker__item:hover { color: var(--c); }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker__track { animation: none; } .scroll-progress { display: none; } }
+
+/* ---------- tilt cards: the angles and light position come from JS ---------- */
+@media (hover: hover) {
+    .lead, .tix__preview, [data-tilt] { transition: transform 420ms var(--ease-out), box-shadow 420ms var(--ease-out); }
+    .is-tilting { transform: perspective(900px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)) translateZ(0); transition-duration: 90ms, 420ms;
+        box-shadow: 0 24px 50px -28px rgb(14 16 20 / .35);
+        background-image: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / .16), transparent 55%); }
+}
+
+/* ---------- click burst ---------- */
+.burst { position: fixed; z-index: 80; pointer-events: none; font: 700 18px/1 var(--font-mono-stack); will-change: transform, opacity; }
+
+/* ---------- code field (canvas background) ---------- */
+.codefield { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; color: var(--ink-3); pointer-events: none;
+    -webkit-mask: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+@media (prefers-reduced-motion: reduce) { .ticker__track { transform: none; } }
+
+/* ---------- section headings: ink fill ----------
+   The title starts as a faint grey version of itself, then fills with ink from left to right,
+   led by a thin edge of Google colours. Only the paint changes; the text is never touched. */
+.hx {
+    background-image: linear-gradient(90deg, var(--ink) 0 42%, #4285F4 44%, #34A853 46%, #FBBC04 48%, #EA4335 50%, color-mix(in srgb, var(--ink) 16%, transparent) 53% 100%);
+    background-size: 240% 100%; background-position: 100% 0; background-repeat: no-repeat;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hx-in { background-position: 0 0; transition: background-position 1400ms cubic-bezier(.45,.05,.2,1) 150ms, clip-path 900ms var(--ease-out), transform 900ms var(--ease-out); }
+/* headings without the .split clip reveal also rise in */
+.hx:not(.split) { opacity: 0; transform: translateY(14px); }
+.hx.hx-in:not(.split) { opacity: 1; transform: none; transition: background-position 1400ms cubic-bezier(.45,.05,.2,1) 150ms, opacity 600ms var(--ease-out), transform 700ms var(--ease-out); }
+/* decorative bits inside a heading (e.g. the red </> in "Say hello") keep their own colour */
+.hx [aria-hidden="true"] { -webkit-text-fill-color: currentColor; }

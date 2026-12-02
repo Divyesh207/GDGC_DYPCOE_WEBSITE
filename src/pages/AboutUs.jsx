@@ -1,152 +1,119 @@
+import { Link } from "react-router-dom";
+import { Btn, EmptyState } from "@/Components/brand/Brand";
+import { ABOUT_TEXT, ALL_DOMAINS, CHAPTER, PULSE, SOCIALS } from "@/data/site";
+import { ORGANISERS, PREVIOUS_ORGANISERS } from "@/data/team";
+import { TEAM_CONTENT } from "@/data/teams";
+import { useReveal } from "@/lib/hooks";
+import "./about.css";
+
+const PROGRAMME = [
+    ["Peer-led technical growth", "Members learn Google technologies and industry tools through hands-on, peer-to-peer workshops and events."],
+    ["Solving real problems", "Members build solutions for local organisations and communities, turning what they learn into real experience."],
+    ["Visibility and inspiration", "The community is a place to show prototypes and to meet people whose work inspires you."],
+];
 
 export default function AboutUs() {
-  return (
-    <div className="w-full min-h-screen bg-white">
-      {/* Desktop View */}
-      <div className="hidden md:block px-8 lg:px-16 py-12">
-        {/* Title Section */}
-        <div className="flex justify-center mb-6">
-          <div className="flex items-center gap-4">
-            {/* Yellow Diagonal Bars */}
-            <div className="flex gap-0.5">
-              <div className="w-6 h-16 bg-[#FBBC04] transform -skew-x-12 border border-[#555]"></div>
-              <div className="w-6 h-16 bg-[#FBBC04] transform -skew-x-12 border border-[#555]"></div>
-            </div>
-            
-            {/* About Us Text */}
-            <h1 className="text-4xl font-bold tracking-wide">About Us</h1>
-            
-            {/* Three Overlapping Yellow Circles */}
-            <div className="flex items-center -space-x-3">
-              <div className="w-10 h-10 rounded-full bg-[#FBBC04] border border-[#555]"></div>
-              <div className="w-10 h-10 rounded-full bg-[#FBBC04] border border-[#555]"></div>
-              <div className="w-10 h-10 rounded-full bg-[#FBBC04] border border-[#555]"></div>
-            </div>
-            
-            {/* Arrow */}
-            <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </div>
+    const ref = useReveal();
+    return (
+        <div className="page about" ref={ref}>
+            <section className="wrap">
+                <header className="page-hero">
+                    <nav className="crumbs t-mono" aria-label="Breadcrumb"><Link to="/">home</Link><span>/</span><span>about</span></nav>
+                    <h1 className="t-display">About GDGC DYPCOE</h1>
+                    <p className="t-body-l">{ABOUT_TEXT}</p>
+                </header>
+
+                <div className="about__split">
+                    <figure className="about__photo reveal">
+                        <img src="/img/team-2-1600.webp" srcSet="/img/team-2-800.webp 800w, /img/team-2-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 55vw"
+                            alt="GDG on Campus DYPCOE members together" width="1600" height="900" loading="eager" decoding="async" />
+                        <figcaption className="t-mono">{CHAPTER.name} · {CHAPTER.college} · {CHAPTER.cycle}</figcaption>
+                    </figure>
+                    <div className="about__copy reveal">
+                        <h2 className="t-h2">What GDG on Campus is</h2>
+                        <p className="t-body-l">
+                            Google Developer Groups on Campus are university-based communities for students interested in Google developer technologies.
+                            Students from any programme who want to grow as developers are welcome. Until 2024 the programme was called Google Developer Student Clubs (GDSC).
+                        </p>
+                        <p className="t-body-l">Today the chapter has <b>{PULSE.memberCount.toLocaleString("en-IN")} members</b> on its GDG community page (as of {PULSE.memberCountAsOf}).</p>
+                        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                            <Btn href={CHAPTER.communityUrl}>Become a member (free)</Btn>
+                            <Btn to="/#playground" variant="secondary">Explore the teams</Btn>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section className="band">
+                <div className="wrap">
+                    <h2 className="t-h1 reveal" style={{ marginTop: 0 }}>What the programme offers</h2>
+                    <ol className="about__opps">
+                        {PROGRAMME.map(([t, d], i) => (
+                            <li key={t} className="card reveal" style={{ "--c": ["var(--blue)", "var(--green)", "var(--red)"][i] }}>
+                                <span className="t-mono">0{i + 1}</span>
+                                <h3 className="t-h3">{t}</h3>
+                                <p className="t-small">{d}</p>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </section>
+
+            <section className="band band--tint">
+                <div className="wrap">
+                    <h2 className="t-h1 reveal" style={{ marginTop: 0 }}>Organisers</h2>
+                    <ul className="about__people reveal">
+                        {ORGANISERS.map((o) => (
+                            <li key={o.id} style={{ "--c": o.strapColor }}>
+                                <img src={o.photo} alt="" width="72" height="96" loading="lazy" />
+                                <div><b>{o.name}</b><span className="t-mono">{o.role}</span></div>
+                            </li>
+                        ))}
+                        {PREVIOUS_ORGANISERS.map((o) => (
+                            <li key={o.name} style={{ "--c": "var(--line-strong)" }}>
+                                <span className="about__ph" aria-hidden="true">{o.name[0]}</span>
+                                <div><b>{o.name}</b><span className="t-mono">{o.role}</span></div>
+                            </li>
+                        ))}
+                    </ul>
+                    <h2 className="t-h2 reveal" style={{ marginTop: 56 }}>Eleven teams</h2>
+                    <ul className="about__teams reveal">
+                        {ALL_DOMAINS.map((d) => (
+                            <li key={d.id} style={{ "--c": d.color }}>
+                                <Link to={d.path}><b>{d.name}</b><span>{TEAM_CONTENT[d.id].tagline}</span></Link>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+
+            <section className="band">
+                <div className="wrap about__grid2">
+                    <div className="reveal">
+                        <h2 className="t-h2">Projects by members</h2>
+                        <EmptyState title="Project showcase coming soon">
+                            We’re collecting projects members have built. Built something with the chapter? Tell us on {SOCIALS[0].label} ({SOCIALS[0].handle}).
+                        </EmptyState>
+                    </div>
+                    <div className="reveal">
+                        <h2 className="t-h2">Member stories</h2>
+                        <EmptyState title="Stories coming soon">
+                            We’ll share members’ own words about the chapter here, with their permission. We don’t write testimonials for people.
+                        </EmptyState>
+                    </div>
+                </div>
+            </section>
+
+            <section className="band band--tint">
+                <div className="wrap about__cta reveal">
+                    <h2 className="t-h1">Follow the chapter</h2>
+                    <p className="t-body-l">Our official accounts (still under the GDSC name) and the community page where events are announced.</p>
+                    <ul className="about__socials">
+                        <li><a href={CHAPTER.communityUrl} target="_blank" rel="noreferrer"><b>GDG community</b><span className="t-mono">events & membership</span></a></li>
+                        {SOCIALS.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer"><b>{s.label}</b><span className="t-mono">{s.handle}</span></a></li>)}
+                    </ul>
+                </div>
+            </section>
         </div>
-
-        {/* Intro Paragraph */}
-        <p className="text-gray-800 text-sm leading-relaxed mb-6">
-          Google Developer Group on Campus are university-based community groups for students interested in Google developer
-          technologies. Students from all undergraduate or graduate programs with an interest in growing as a developer are
-          welcome. By joining a GDGC, students grow their knowledge in a peer-to-peer learning environment and build solutions
-          for local businesses and their communities.
-        </p>
-
-        {/* Two Column Layout */}
-   <div className="flex gap-6 items-start">
-  {/* Left: College Collage Image */}
-  <div className="w-1/2 max-w-xl">
-    <img 
-      src="/2.jpeg" 
-      alt="GDG Events Collage" 
-      className="w-full h-auto rounded-lg object-cover"
-    />
-  </div>
-  {/* Right: Key Opportunities */}
-  <div className="w-1/2 max-w-xl">
-    <h2 className="text-lg font-bold mb-4">Key Opportunities Provided by GDGCs</h2>
-    <div className="space-y-4 text-gray-700 text-sm leading-relaxed">
-      <p>
-        <span className="font-bold">&gt; Peer-Led Technical Growth:</span> Students advance their technical
-        knowledge of Google technologies and industry tools through hands-on, peer-to-peer workshops and collaborative events.
-      </p>
-      <p>
-        <span className="font-bold">&gt; Real-World Problem:</span> Members build professional portfolios by
-        developing technology-based solutions for local organizations, turning theoretical knowledge into practical industry
-        experience.
-      </p>
-      <p>
-        <span className="font-bold">&gt; Global Visibility and Inspiration:</span> The community provides a
-        platform to showcase prototypes to industry leaders while connecting students with success stories that inspire them to
-        become world-class change makers.
-      </p>
-    </div>
-  </div>
-</div>
-      </div>
-
-
-
-      {/* Mobile View */}
-      <div className="md:hidden px-4 py-6">
-        {/* GDG DYPCOE Badge */}
-        <div className="border border-gray-300 rounded-lg p-2 mb-4 inline-flex items-center gap-2">
-          <div className="flex gap-0.5">
-            <span className="w-2 h-2 rounded-full bg-[#EA4335]"></span>
-            <span className="w-2 h-2 rounded-full bg-[#FBBC04]"></span>
-            <span className="w-2 h-2 rounded-full bg-[#34A853]"></span>
-            <span className="w-2 h-2 rounded-full bg-[#4285F4]"></span>
-          </div>
-          <span className="text-sm font-medium">GDG DYPCOE</span>
-        </div>
-
-        {/* Title Section */}
-        <div className="flex items-center gap-3 mb-4">
-          {/* Yellow Diagonal Bars */}
-          <div className="flex gap-0.5">
-            <div className="w-3 h-8 bg-[#FBBC04] transform -skew-x-12 border border-[#555]"></div>
-            <div className="w-3 h-8 bg-[#FBBC04] transform -skew-x-12 border border-[#555]"></div>
-          </div>
-          
-          {/* About Us Text */}
-          <h1 className="text-xl font-bold">About Us</h1>
-          
-          {/* Three Overlapping Yellow Circles */}
-          <div className="flex items-center -space-x-2">
-            <div className="w-5 h-5 rounded-full bg-[#FBBC04] border border-[#555]"></div>
-            <div className="w-5 h-5 rounded-full bg-[#FBBC04] border border-[#555]"></div>
-            <div className="w-5 h-5 rounded-full bg-[#FBBC04] border border-[#555]"></div>
-          </div>
-          
-          {/* Arrow */}
-          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </div>
-
-        {/* Intro Paragraph */}
-        <p className="text-gray-700 text-xs leading-relaxed mb-4">
-          Google Developer Group on Campus are university-based community groups for students interested in Google developer
-          technologies. Students from all undergraduate or graduate programs with an interest in growing as a developer are
-          welcome.
-        </p>
-
-        {/* Key Opportunities */}
-        <h2 className="text-sm font-bold mb-3">Key Opportunities Provided by GDGCs</h2>
-        <div className="space-y-3 text-gray-700 text-xs leading-relaxed mb-6">
-          <p>
-            <span className="font-bold">&gt; Peer-Led Technical Growth:</span> Students advance their technical
-            knowledge of Google technologies and industry tools through hands-on, peer-to-peer workshops and collaborative events.
-          </p>
-          <p>
-            <span className="font-bold">&gt; Real-World Problem:</span> Members build professional portfolios by
-            developing technology-based solutions for local organizations, turning theoretical knowledge into practical industry
-            experience.
-          </p>
-          <p>
-            <span className="font-bold">&gt; Global Visibility and Inspiration:</span> The community provides a
-            platform to showcase prototypes to industry leaders while connecting students with success stories that inspire them to
-            become world-class change makers.
-          </p>
-        </div>
-
-        {/* College Image */}
-        <div className="w-full">
-          <img 
-            src="/2.jpeg" 
-            alt="GDG Events Collage" 
-            className="w-full h-auto rounded-lg"
-          />
-        </div>
-      </div>
-
-
-    </div>
-  );
+    );
 }

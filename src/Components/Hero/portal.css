@@ -1,0 +1,98 @@
+/* The section overlaps the next one by a screen: the sticky stage sits on top of it, and the
+   opening in the stage's paper shows it rising into view. */
+.portal { position: relative; z-index: 2; height: 200vh; margin-bottom: calc(-1 * max(100svh, 560px)); pointer-events: none; --head: 0; --open: 0; --ring: 0; --pass: 0; }
+.portal--static { height: auto; margin-bottom: 0; pointer-events: auto; }
+.portal__stage {
+    position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; isolation: isolate;
+    --gap: clamp(190px, 22vw, 330px);
+    --door: clamp(150px, 19vw, 300px);
+    --cy: 52%;
+}
+.portal__stage { pointer-events: auto; }
+.portal[data-through="1"] .portal__stage { pointer-events: none; }
+.portal--static .portal__stage { position: relative; }
+.portal__paper { position: absolute; inset: 0; z-index: -1; background-color: var(--paper); overflow: hidden;
+    --hole: calc(var(--ring) * 78vmax);
+    -webkit-mask: radial-gradient(circle var(--hole) at 50% var(--cy), transparent calc(100% - 1px), #000 100%);
+    mask: radial-gradient(circle var(--hole) at 50% var(--cy), transparent calc(100% - 1px), #000 100%); }
+
+/* rim lights: orbit, then converge into the ring as it opens */
+.portal__lights { position: absolute; inset: 0; animation: orbit 20s linear infinite; transform-origin: 50% var(--cy); transform: scale(calc(1 - var(--ring) * .5)); opacity: calc(1 - var(--pass)); }
+.portal__lights i { position: absolute; width: 38vmax; height: 38vmax; border-radius: 50%; filter: blur(70px); opacity: .26; left: 50%; top: var(--cy); translate: -50% -50%; }
+.portal__lights i:nth-child(1) { background: var(--blue); transform: translate(-16vmax, -10vmax); }
+.portal__lights i:nth-child(2) { background: var(--red); transform: translate(16vmax, -8vmax); }
+.portal__lights i:nth-child(3) { background: var(--yellow); transform: translate(12vmax, 12vmax); }
+.portal__lights i:nth-child(4) { background: var(--green); transform: translate(-14vmax, 10vmax); }
+@keyframes orbit { to { rotate: 360deg; } }
+[data-theme="dark"] .portal__lights i { opacity: .14; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .portal__lights i { opacity: .14; } }
+
+/* the opening is rimmed by a turning ring of Google colours */
+.portal__ring {
+    position: absolute; z-index: 2; left: 50%; top: var(--cy); width: calc(var(--ring) * 156vmax); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+    background: conic-gradient(from 0deg, #4285F4, #34A853, #FBBC04, #EA4335, #4285F4);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    opacity: calc(min(1, var(--ring) * 12) * (1 - var(--pass)));
+    filter: drop-shadow(0 0 18px rgb(66 133 244 / .45));
+    animation: orbit 6s linear infinite; pointer-events: none;
+}
+.portal__floor { position: absolute; left: 50%; top: 79%; width: min(980px, 80vw); height: 70px; translate: -50% 0; border-radius: 50%; background: rgb(14 16 20 / .09); filter: blur(18px); opacity: calc(1 - var(--open)); }
+
+/* poster doors (tier 0, and the first frame before WebGL is ready): part, turn to the camera, then fly past */
+.portal__poster { position: absolute; inset: 0; z-index: 3; transition: opacity var(--d-slow) var(--ease-out); pointer-events: none; perspective: 1100px; }
+.portal[data-ready="true"] .portal__poster { opacity: 0; }
+.portal__door { position: absolute; top: var(--cy); width: var(--door); translate: 0 -50%; will-change: transform; }
+.portal__door svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 30px 40px rgb(14 16 20 / .14)); }
+.portal__door--l { left: calc(50% - var(--gap) - var(--door)); transform-origin: 0% 50%;
+    transform: translate3d(calc(var(--open) * -8vw - var(--pass) * 30vw), 0, calc(var(--pass) * 520px)) rotateY(calc(var(--open) * 32deg)); }
+.portal__door--r { left: calc(50% + var(--gap)); transform-origin: 100% 50%;
+    transform: translate3d(calc(var(--open) * 8vw + var(--pass) * 30vw), 0, calc(var(--pass) * 520px)) rotateY(calc(var(--open) * -32deg)); }
+
+.portal__canvas { position: absolute; inset: 0; z-index: 3; opacity: 0; transition: opacity var(--d-slow) var(--ease-out); pointer-events: none; }
+.portal[data-ready="true"] .portal__canvas { opacity: 1; }
+.portal__canvas canvas { display: block; }
+
+/* copy: lifts and softens away as the brackets begin to part */
+.portal__copy {
+    position: absolute; z-index: 4; left: 50%; top: var(--cy); translate: -50% -50%; width: min(640px, calc(2 * var(--gap) - 40px));
+    display: grid; justify-items: center; text-align: center; gap: 18px;
+    opacity: calc(1 - var(--head)); transform: translateY(calc(var(--head) * -60px)) scale(calc(1 - var(--head) * .06)); filter: blur(calc(var(--head) * 6px));
+}
+.portal__kicker { color: var(--ink-3); margin: 0; }
+.portal__title { margin: 0; font-size: clamp(40px, 4.6vw, 68px); line-height: 1; letter-spacing: -.035em; font-weight: 600; text-wrap: balance; }
+.portal__title span { display: inline-block; margin: 0 .12em; animation: word-in 900ms var(--ease-out) both; animation-delay: calc(350ms + var(--i) * 130ms); }
+@keyframes word-in { 0% { transform: translateY(14px); color: var(--c); } 55% { transform: none; color: var(--c); } 100% { color: var(--ink); } }
+.portal__lede { margin: 0; max-width: 46ch; }
+.portal__ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.portal__coords, .portal__hint { position: absolute; z-index: 4; bottom: 28px; color: var(--ink-3); text-decoration: none; opacity: calc(1 - var(--head)); }
+.portal__coords { left: clamp(16px, 3vw, 48px); }
+.portal__hint { right: clamp(16px, 3vw, 48px); animation: hint 2.4s var(--ease-scrub) infinite; }
+@keyframes hint { 50% { transform: translateY(4px); } }
+
+@media (max-width: 1100px) { .portal__title { font-size: clamp(36px, 5.2vw, 56px); } }
+@media (max-width: 1023px) {
+    .portal__coords, .portal__hint { bottom: 108px; }
+}
+@media (max-width: 760px) {
+    .portal { height: 165vh; }
+    .portal__stage { --gap: 14vw; --door: 30vw; --cy: 30%; }
+    .portal__floor { top: 46%; width: 78vw; }
+    .portal__copy { top: auto; bottom: 136px; translate: -50% 0; width: calc(100% - 40px); justify-items: start; text-align: left; }
+    .portal__title { font-size: clamp(36px, 11vw, 46px); }
+    .portal__title span { margin: 0 .22em 0 0; }
+    .portal__ctas { justify-content: flex-start; width: 100%; }
+    .portal__ctas .btn { flex: 1 1 auto; justify-content: center; }
+    .portal__coords { bottom: 104px; }
+    .portal__hint { display: none; }
+    .portal__paper { --hole: calc(var(--ring) * 120vmax); }
+    .portal__ring { width: calc(var(--ring) * 240vmax); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .portal__lights, .portal__ring { animation: none; }
+    .portal__ring { display: none; }
+    .portal__paper { -webkit-mask: none; mask: none; }
+    .portal__door--l { transform: rotateY(20deg); }
+    .portal__door--r { transform: rotateY(-20deg); }
+    .portal__copy, .portal__coords { opacity: 1; transform: none; filter: none; }
+}

@@ -1,0 +1,22 @@
+/* Bracket-logo cursor (fine pointers only). Hotspot = centre of the mark. */
+html.has-bracket-cursor, html.has-bracket-cursor * { cursor: none !important; }
+html.has-bracket-cursor :is(input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]) { cursor: text !important; }
+
+.bcursor {
+    position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; width: 0; height: 0;
+    will-change: transform;
+}
+.bcursor svg {
+    position: absolute; left: -14px; top: -8px; overflow: visible; display: block;
+    filter: drop-shadow(0 1px 1.5px rgb(14 16 20 / .35)) drop-shadow(0 0 0.5px rgb(255 255 255 / .9));
+    transition: transform 180ms var(--ease-out), opacity 120ms;
+}
+.bcursor g { transition: transform 200ms var(--ease-out); transform-box: fill-box; }
+.bcursor[data-state="hidden"] svg { opacity: 0; }
+.bcursor[data-state="hover"] svg { transform: scale(1.18); }
+.bcursor[data-state="hover"] .bcursor__l { transform: translateX(-4px); }
+.bcursor[data-state="hover"] .bcursor__r { transform: translateX(4px); }
+.bcursor.is-down svg { transform: scale(.9); }
+.bcursor.is-down .bcursor__l { transform: translateX(3px); }
+.bcursor.is-down .bcursor__r { transform: translateX(-3px); }
+html.cursor-instant .bcursor svg, html.cursor-instant .bcursor g { transition: none; }

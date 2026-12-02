@@ -1,0 +1,73 @@
+/**
+ * Practice messages for the Cybersecurity experience. All are made-up examples written
+ * for training; sender addresses and links are illustrative and not real accounts.
+ * `flags` are the parts to highlight after the visitor answers.
+ */
+export const PHISHING_CASES = [
+    {
+        id: "cert",
+        kind: "Email",
+        from: "GDG Certificates <certificates@gdg-community.dev.verify-login.co>",
+        subject: "Your certificate expires in 24 hours",
+        body: "Your event certificate will be deleted unless you confirm your Google account within 24 hours. Log in here to keep it.",
+        link: "gdg-community.dev.verify-login.co/claim",
+        phishing: true,
+        flags: ["verify-login.co", "24 hours", "Log in here"],
+        why: "The real domain is the last part before the path: verify-login.co, not gdg.community.dev. It also rushes you and asks you to log in.",
+    },
+    {
+        id: "rsvp",
+        kind: "Email",
+        from: "Google Developer Groups <noreply@gdg.community.dev>",
+        subject: "You’re registered: GDGC Info Session",
+        body: "Thanks for RSVPing. Add the event to your calendar and see the agenda on the event page.",
+        link: "gdg.community.dev/events/details/…",
+        phishing: false,
+        flags: [],
+        why: "It comes from the real gdg.community.dev domain, matches something you did (RSVP), and doesn’t ask for a password or money.",
+    },
+    {
+        id: "sms",
+        kind: "SMS",
+        from: "+91 9xxxx xxxxx",
+        subject: "",
+        body: "ALERT: Your college ERP account will be blocked in 2 hours. Verify your details now: bit.ly/erp-verify-now",
+        link: "bit.ly/erp-verify-now",
+        phishing: true,
+        flags: ["blocked in 2 hours", "bit.ly"],
+        why: "Threats with a deadline plus a shortened link that hides where it goes are classic phishing. Colleges don’t verify accounts by SMS links.",
+    },
+    {
+        id: "giftcard",
+        kind: "Chat",
+        from: "“Your team lead” (new number)",
+        subject: "",
+        body: "Hey, I’m stuck in a meeting. Can you quickly buy 5 Google Play gift cards for the event and send me the codes? I’ll pay you back today.",
+        link: "",
+        phishing: true,
+        flags: ["gift cards", "send me the codes", "stuck in a meeting"],
+        why: "Scammers impersonate people you know. Nobody legitimate asks for gift-card codes. Check with the real person another way.",
+    },
+    {
+        id: "reset",
+        kind: "Email",
+        from: "Google <no-reply@accounts.google.com>",
+        subject: "Password reset code",
+        body: "You asked to reset your password. Your code is in this email. If you didn’t request this, you can ignore it.",
+        link: "",
+        phishing: false,
+        flags: [],
+        why: "It’s from accounts.google.com, it matches an action you took, and it tells you to ignore it if you didn’t. (If you didn’t ask for a reset, don’t use the code.)",
+    },
+    {
+        id: "prize",
+        kind: "Email",
+        from: "Google Rewards <winner@goog1e-rewards.com>",
+        subject: "Congratulations! You won a Pixel phone",
+        body: "You were randomly selected. Pay a ₹99 delivery fee to claim your prize before midnight.",
+        link: "goog1e-rewards.com/claim",
+        phishing: true,
+        flags: ["goog1e", "₹99 delivery fee", "before midnight"],
+        why: "“goog1e” uses the number 1 instead of the letter l. Real prizes never ask you to pay a fee, and the deadline is there to rush you.",
+    },
+];

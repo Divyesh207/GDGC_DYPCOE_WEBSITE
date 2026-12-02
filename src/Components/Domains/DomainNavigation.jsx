@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 function DomainNavigation({ domains, activeDomainId, basePath, categoryName }) {
     return (
-        <div className="sticky top-14 lg:top-10 z-40 bg-background border-b border-border py-3">
+        <div className="sticky top-[64px] z-30 bg-background/90 backdrop-blur border-b border-border py-3">
             <div className="max-w-7xl mx-auto px-4 lg:px-6 mb-3">
                 <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
                     {categoryName}

@@ -23,7 +23,7 @@ const RING_RADIUS = 0.095;
 const RING_TUBE = 0.0135;
 const EYELET_RADIUS = 0.036;
 const CLAMP_BODY = 0.15;
-const FACE_WIDTH = 1024;
+const FACE_WIDTH = 640; // badge faces render at ~200 CSS px; 640 stays sharp at 2x and uploads ~2.5x faster
 
 const FINISHES = {
   glossy: { roughness: 0.42, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, foil: 0, anisotropy: 0 },
@@ -734,14 +734,17 @@ const Lanyard = ({
   breeze = 0.5,
   interactive = true,
   intro = true,
+  hold = false,
   className = '',
-  style
+  style,
+  onReady
 }) => {
   const containerRef = useRef(null);
   const settingsRef = useRef(null);
   const applyRef = useRef(null);
 
   settingsRef.current = {
+    onReady,
     frontImage,
     backImage,
     linkedin,
@@ -763,7 +766,8 @@ const Lanyard = ({
     elasticity,
     breeze,
     interactive,
-    intro
+    intro,
+    hold
   };
 
   useEffect(() => {
@@ -886,11 +890,18 @@ const Lanyard = ({
     let strapScale = STRAP_WIDTH;
     let tileRatio = 2;
     let raf = 0;
+    // Shaders compile asynchronously (KHR_parallel_shader_compile) before the first frame, so
+    // mounting a badge never blocks the main thread; until then nothing is drawn.
+    let compiled = false;
+    let compileStarted = false;
+    let readySent = false;
     let last = performance.now();
     let time = 0;
     let visible = true;
     let alive = true;
     let placed = false;
+    // While `hold` is set the badge waits in its intro pose; clearing it lets go (the drop).
+    let held = !!settingsRef.current.hold;
     let hovering = false;
     let press = null;
     let imageToken = 0;
@@ -978,6 +989,8 @@ const Lanyard = ({
           placeHanging(sim, layout, false);
         }
       }
+
+      if (held && !s.hold) { held = false; start(); }
 
       const imageKey = `${s.frontImage}|${s.backImage}|${s.strapImage}`;
       if (imageKey !== applied.imageKey) {
@@ -1109,10 +1122,12 @@ const Lanyard = ({
     };
 
     const render = () => {
+      if (!compiled) return;
       cardGroup.position.copy(sim.body.position);
       cardGroup.quaternion.copy(sim.body.quaternion);
       updateBand();
       renderer.render(scene, camera);
+      if (!readySent) { readySent = true; settingsRef.current.onReady?.(); }
     };
 
     const physics = () => {
@@ -1161,7 +1176,7 @@ const Lanyard = ({
     };
 
     const start = () => {
-      if (raf || !visible || !alive) return;
+      if (raf || !visible || !alive || !compiled || held) return;
       sim.calm = 0;
       last = performance.now();
       raf = requestAnimationFrame(tick);
@@ -1287,9 +1302,17 @@ const Lanyard = ({
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.setSize(view.width, view.height, false);
       apply();
+      // Compile once, after the first apply() has set every material property, so the async
+      // compile covers exactly the programs the first frame needs.
+      if (!compileStarted) {
+        compileStarted = true;
+        const done = () => { if (!alive) return; compiled = true; render(); start(); };
+        if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(done, done);
+        else done();
+      }
       render();
     };
 
@@ -1306,6 +1329,7 @@ const Lanyard = ({
     document.addEventListener('visibilitychange', onVisibility);
 
     applyRef.current = apply;
+
     resize();
 
     return () => {

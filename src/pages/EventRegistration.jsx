@@ -89,7 +89,7 @@ const EventRegistration = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (validateForm()) {
-      console.log("Form submitted:", formData);
+      // This form has no backend yet; registrations are handled on the official GDG community page.
       setIsSubmitted(true);
       setTimeout(() => {
         setIsSubmitted(false);
@@ -103,7 +103,7 @@ const EventRegistration = () => {
           interests: [],
           message: "",
         });
-      }, 3000);
+      }, 9000);
     }
   };
 
@@ -122,8 +122,13 @@ const EventRegistration = () => {
         <div className="success-modal">
           <div className="success-card">
             <div className="success-icon">✓</div>
-            <h2>Registration Successful!</h2>
-            <p>Thank you for registering. Check your email for details.</p>
+            <h2>Details look good</h2>
+            <p>Registrations are confirmed on the official GDG community page. Open the event there to complete your RSVP.</p>
+            <p style={{ marginTop: 16 }}>
+              <a className="btn" href="https://gdg.community.dev/gdg-on-campus-dy-patil-college-of-engineering-pune-india/" target="_blank" rel="noreferrer">
+                <span className="br">&lt;</span>Open GDG community<span className="br">&gt;</span>
+              </a>
+            </p>
           </div>
         </div>
       )}

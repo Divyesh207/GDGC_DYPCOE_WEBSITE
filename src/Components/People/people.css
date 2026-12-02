@@ -1,0 +1,110 @@
+/* ---------- static badge (tier 0 / reduced motion / loading) ---------- */
+.sbadge { position: relative; height: 100%; min-height: 420px; display: grid; justify-items: center; align-content: start; }
+.sbadge__strap { width: 34px; height: 120px; background: var(--strap); border-radius: 2px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15); }
+.sbadge__card {
+    width: min(220px, 80%); margin-top: -4px; padding: 14px; border-radius: 18px; background: #0b0f17; border: 1px solid #2a3040;
+    box-shadow: 0 24px 40px -14px rgb(0 0 0 / .6); rotate: var(--rot); display: grid; gap: 10px; color: #F2F3F5;
+    animation: sway 6s ease-in-out infinite; transform-origin: 50% -120px;
+}
+.sbadge__card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; display: block; }
+@keyframes sway { 50% { transform: rotate(1.4deg); } }
+@media (prefers-reduced-motion: reduce) { .sbadge__card { animation: none; } }
+
+/* ---------- wall ---------- */
+.people::before { content: ""; position: absolute; left: 50%; top: 40%; width: 70vmax; height: 50vmax; translate: -50% -50%; background: var(--red); opacity: .08; filter: blur(120px); border-radius: 50%; pointer-events: none; }
+.wall { position: relative; }
+.wall__rail { height: 10px; border-radius: 6px; background: linear-gradient(#3a4050, #1a1d25); box-shadow: 0 6px 14px rgb(0 0 0 / .4); position: relative; z-index: 2; }
+.wall__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 2vw, 28px); margin-top: -2px; }
+.organiser { margin: 0; display: grid; gap: 10px; }
+.organiser__view { height: clamp(420px, 44vw, 540px); position: relative; }
+.organiser figcaption { display: grid; justify-items: center; text-align: center; gap: 2px; }
+.organiser figcaption b { font-weight: 600; font-size: 17px; }
+.organiser figcaption .t-mono { color: var(--ink-3); }
+.person__links { display: inline-flex; gap: 6px; margin-top: 6px; }
+.person__links a {
+    width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong);
+    font: 600 12px/1 var(--font-mono-stack); color: var(--ink); text-decoration: none;
+}
+.person__links a:hover { border-color: var(--key); color: var(--key); }
+.wall__yours { display: grid; justify-items: center; align-content: start; text-decoration: none; color: var(--red-ink); }
+.wall__yours-strap { width: 34px; height: 100px; background: var(--line-strong); opacity: .6; }
+.wall__yours-card {
+    width: min(220px, 80%); aspect-ratio: 3 / 4.4; border: 1.5px dashed var(--line-strong); border-radius: 18px; display: grid; place-items: center;
+    transition: border-color var(--d-base), background var(--d-base);
+}
+.wall__yours:hover .wall__yours-card { border-color: var(--red); background: color-mix(in srgb, var(--red) 7%, transparent); }
+/* Phones: the badges hang one under another, each from its own short rail, so scrolling down
+   shows all three in turn (each drops as it arrives). */
+@media (max-width: 900px) {
+    .wall__rail { display: none; }
+    .wall__row { grid-template-columns: 1fr; gap: 36px; margin-top: 0; }
+    .organiser { position: relative; padding-top: 10px; }
+    .organiser::before, .wall__yours::before { content: ""; position: absolute; top: 0; left: 50%; translate: -50% 0; width: min(260px, 70%); height: 8px; border-radius: 6px; background: linear-gradient(#3a4050, #1a1d25); box-shadow: 0 6px 14px rgb(0 0 0 / .4); z-index: 2; }
+    .organiser__view { height: min(460px, 112vw); }
+    .wall__yours { position: relative; padding-top: 8px; }
+}
+
+/* ---------- leads ---------- */
+.leads { margin-top: clamp(48px, 6vw, 72px); display: grid; gap: 16px; }
+.leads h3 { margin: 0; }
+.leads__filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.leads__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.lead { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--raised); border: 1px solid var(--line); }
+.lead img, .lead__ph { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; background: var(--band); display: grid; place-items: center; font-weight: 600; box-shadow: 0 0 0 2px var(--c); }
+.lead div { flex: 1; min-width: 0; }
+.lead b { display: block; font-weight: 600; }
+.lead a.t-mono { color: var(--ink-3); text-decoration: none; }
+.lead .person__links { margin: 0; }
+
+/* ---------- mint ---------- */
+.mint::before { content: ""; position: absolute; right: 8%; top: 30%; width: 50vmax; height: 50vmax; background: var(--key); opacity: .1; filter: blur(120px); border-radius: 50%; pointer-events: none; transition: background var(--d-slow); }
+.mint__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.mint__form { display: grid; gap: 18px; align-content: start; }
+.mint__form h2, .mint__form p { margin: 0; }
+.field { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
+.field input {
+    min-height: 52px; padding: 0 16px; border-radius: var(--r-chip); border: 1px solid var(--line-strong); background: var(--raised);
+    color: var(--ink); font: 16px/1 var(--font-sans-stack);
+}
+.field input:focus { border-color: var(--key); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--key) 25%, transparent); }
+.field legend { margin-bottom: 8px; }
+.mint__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mint__chips .chip:disabled { opacity: .45; cursor: not-allowed; }
+.mint__actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.mint__link input { width: 100%; min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--band); color: var(--ink-3); }
+.mint__preview { height: clamp(460px, 48vw, 600px); position: relative; }
+.mbadge { display: grid; gap: 10px; padding: 8px 4px 4px; min-height: 260px; align-content: start; }
+.mbadge p { margin: 6px 0 0; color: #8A90A0; font-size: 11px; }
+.mbadge b { font-size: 26px; line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.mbadge span { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; }
+.mbadge span i { width: 4px; height: 18px; background: var(--c); border-radius: 2px; }
+.mbadge small { color: #8A90A0; margin-top: auto; }
+.mbadge--holographic { background: linear-gradient(120deg, #0b0f17 30%, rgb(138 180 248 / .25), rgb(253 214 99 / .2), rgb(242 139 130 / .2), #0b0f17 70%); border-radius: 10px; }
+.mbadge--metallic { background: linear-gradient(160deg, #1a1f2b, #0b0f17); border-radius: 10px; }
+@media (max-width: 900px) { .mint__grid { grid-template-columns: 1fr; } .mint__preview { order: -1; height: 440px; } }
+
+/* People head */
+.people__head { display: grid; gap: 12px; max-width: 760px; margin-bottom: clamp(32px, 4vw, 48px); }
+.people__head h2, .people__head p { margin: 0; }
+.wall__yours-card { flex-direction: column; gap: 6px; text-align: center; }
+.wall__yours-card small { color: var(--ink-3); font-size: 12px; }
+/* Release: nothing hangs until the wall is on screen; then the badges drop one after another. */
+.organiser__view > .lanyard { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 160ms linear; }
+.organiser__view[data-mode="live"] > .lanyard { opacity: 1; pointer-events: auto; }
+.organiser__still { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform-origin: 50% 0; }
+.organiser__view[data-mode="still"] .organiser__still { opacity: 1; visibility: visible; }
+.organiser__view[data-mode="still"] .organiser__still { animation: badge-drop 1100ms cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes badge-drop {
+    0% { transform: translateY(-70%) rotate(-14deg); opacity: 0; }
+    35% { opacity: 1; }
+    55% { transform: translateY(4%) rotate(6deg); }
+    75% { transform: translateY(-1%) rotate(-3deg); }
+    100% { transform: none; }
+}
+/* "this one's yours" joins the drop last */
+.wall__yours { opacity: 0; transform-origin: 50% 0; }
+.wall__yours[data-released="true"] { opacity: 1; animation: badge-drop 1100ms cubic-bezier(.2,.9,.3,1.2) 700ms both; }
+@media (prefers-reduced-motion: reduce) {
+    .organiser__still, .wall__yours[data-released="true"] { animation: none !important; }
+    .wall__yours { opacity: 1; }
+}

@@ -1,44 +1,33 @@
-import { StrictMode, useEffect } from "react";
+import { StrictMode, lazy, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import {
-    BrowserRouter,
-    Navigate,
-    Route,
-    Routes,
-    useLocation,
-} from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 
 import "./index.css";
 import App from "./App.jsx";
 import Home from "./pages/Home";
-import Tech from "./pages/Tech";
-import NonTech from "./pages/NonTech";
-import AllEvents from "./pages/AllEventsPage";
-import AboutUs from "./pages/AboutUs";
-import EventRegistration from "./pages/EventRegistration";
-
 import { ScrollProvider } from "./context/ScrollContext";
 
+// Secondary routes are code-split so the homepage ships only what it needs.
+const Tech = lazy(() => import("./pages/Tech"));
+const NonTech = lazy(() => import("./pages/NonTech"));
+const AllEvents = lazy(() => import("./pages/AllEventsPage"));
+const AboutUs = lazy(() => import("./pages/AboutUs"));
+const EventRegistration = lazy(() => import("./pages/EventRegistration"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
 function ScrollToTop() {
-    const { pathname } = useLocation();
-    const { hash } = useLocation();
-
+    const { pathname, hash } = useLocation();
     useEffect(() => {
-        if (hash) {
-            const id = hash.replace("#", "");
-            setTimeout(() => {
+        if (hash && !hash.startsWith("#badge=")) {
+            const id = decodeURIComponent(hash.slice(1));
+            const t = setTimeout(() => {
                 const el = document.getElementById(id);
-                if (el) {
-                    el.scrollIntoView({ behavior: "smooth" });
-                } else {
-                    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-                }
-            }, 0);
-        } else {
-            window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+                if (el) el.scrollIntoView({ behavior: "smooth" });
+            }, 60);
+            return () => clearTimeout(t);
         }
+        if (!hash) window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     }, [pathname, hash]);
-
     return null;
 }
 
@@ -50,21 +39,14 @@ createRoot(document.getElementById("root")).render(
                 <Routes>
                     <Route path="/" element={<App />}>
                         <Route index element={<Home />} />
-                        <Route
-                            path="/teams/tech/:teamParam"
-                            element={<Tech />}
-                        />
-                        <Route
-                            path="/teams/nonTech/:teamParam"
-                            element={<NonTech />}
-                        />
-                        <Route path="allEvents" element={<AllEvents />} />{" "}
-                        <Route
-                            path="event-registration"
-                            element={<EventRegistration />}
-                        />{" "}
+                        <Route path="/teams/tech/:teamParam" element={<Tech />} />
+                        <Route path="/teams/tech" element={<Tech />} />
+                        <Route path="/teams/nonTech/:teamParam" element={<NonTech />} />
+                        <Route path="/teams/nonTech" element={<NonTech />} />
+                        <Route path="allEvents" element={<AllEvents />} />
+                        <Route path="event-registration" element={<EventRegistration />} />
                         <Route path="about" element={<AboutUs />} />
-                        <Route path="*" element={<Navigate to="/" replace />} />
+                        <Route path="*" element={<NotFound />} />
                     </Route>
                 </Routes>
             </ScrollProvider>

@@ -1,48 +1,29 @@
-import React from "react";
+import React, { useEffect } from "react";
 import DomainNavigation from "./DomainNavigation.jsx";
-import DomainInfo from "./DomainInfo.jsx";
-import DomainTeam from "./DomainTeam.jsx";
+import TeamPage from "@/Components/Teams/TeamPage";
+import { ALL_DOMAINS } from "@/data/site";
 
-function DomainPageLayout({
-    domains,
-    activeDomain,
-    basePath,
-    categoryName,
-}) {
+function DomainPageLayout({ domains, activeDomain, basePath, categoryName }) {
+    useEffect(() => {
+        // Remember that a team page was visited (used by the chapter's small easter-egg hunt).
+        try { sessionStorage.setItem("gdgc-visited-team", "1"); } catch { /* storage unavailable */ }
+    }, []);
+
     if (!activeDomain) {
         return (
-            <div className="min-h-screen bg-background">
+            <div className="min-h-screen bg-background pt-[64px]">
                 <div className="flex items-center justify-center min-h-100 text-muted-foreground">
-                    <p>Loading domain information...</p>
+                    <p>Loading team…</p>
                 </div>
             </div>
         );
     }
 
+    const domain = ALL_DOMAINS.find((d) => d.id === activeDomain.id) || activeDomain;
     return (
-        <div className="min-h-screen bg-background">
-            {/* Secondary Navigation */}
-            <DomainNavigation
-                domains={domains}
-                activeDomainId={activeDomain.id}
-                basePath={basePath}
-                categoryName={categoryName}
-            />
-
-            {/* Domain Content */}
-            <div
-                className="max-w-7xl mx-auto px-4 lg:px-6 py-8 lg:py-12 animate-in fade-in slide-in-from-bottom-2 duration-300"
-                key={activeDomain.id}
-            >
-                {/* Domain Header Info */}
-                <DomainInfo domain={activeDomain} />
-
-                {/* Team Section (Only Leads and Members with ProfileCards) */}
-                <DomainTeam
-                    team={activeDomain.team}
-                    domainColor={activeDomain.color}
-                />
-            </div>
+        <div className="min-h-screen bg-background pt-[64px]">
+            <DomainNavigation domains={domains} activeDomainId={activeDomain.id} basePath={basePath} categoryName={categoryName} />
+            <TeamPage key={domain.id} domain={domain} />
         </div>
     );
 }
