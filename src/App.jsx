@@ -3,10 +3,10 @@ import { Outlet, useLocation } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
 import BracketNav from "./Components/Nav/BracketNav";
 import ClosingFooter from "./Components/Footer/ClosingFooter";
-import BuildLoader from "./Components/Loader/BuildLoader";
-import BracketCursor from "./Components/Cursor/BracketCursor";
+import Seo from "./Components/Seo";
+import Boot from "./Components/Boot/Boot";
 import { FragmentsProvider } from "./Components/Fragments/Fragments";
-import { ClickBurst, MagneticButtons, HeadingReveal, ScrollProgress, TiltCards } from "./Components/Motion/Motion";
+import { HeadingReveal, ScrollProgress } from "./Components/Motion/Motion";
 import { useFragments } from "./Components/Fragments/context";
 import { useScrollContext } from "./context/ScrollContext";
 import { canHover, prefersReducedMotion } from "./lib/tier";
@@ -41,6 +41,7 @@ function SmoothScroll() {
             if (!alive) return;
             lenis = new Lenis({ lerp: 0.12, anchors: true });
             window.__lenis = lenis;
+            if (document.documentElement.classList.contains("is-booting")) lenis.stop();
             const loop = (t) => { lenis.raf(t); raf = requestAnimationFrame(loop); };
             raf = requestAnimationFrame(loop);
         });
@@ -57,11 +58,12 @@ export default function App() {
     const { footerRef } = useScrollContext();
     // Remount the nav on every navigation (including browser back/forward) so menus, sheets
     // and the search palette never survive a page change.
-    const { key } = useLocation();
+    const { key, pathname } = useLocation();
     return (
         <FragmentsProvider>
+            <Seo />
+            {pathname === "/" && <Boot />}
             <a className="skip-link" href="#main">Skip to content</a>
-            <BuildLoader />
             <BracketNav key={key} />
             <main id="main">
                 <Suspense fallback={<PageFallback />}>
@@ -71,12 +73,8 @@ export default function App() {
             <div ref={footerRef} id="footer">
                 <ClosingFooter />
             </div>
-            <BracketCursor />
             <ScrollProgress />
-            <MagneticButtons />
-            <TiltCards />
             <HeadingReveal />
-            <ClickBurst />
             <Shortcuts />
             <SmoothScroll />
             <Analytics />

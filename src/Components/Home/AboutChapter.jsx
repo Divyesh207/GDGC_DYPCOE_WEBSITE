@@ -37,7 +37,7 @@ export default function AboutChapter() {
                     </figure>
                 </div>
                 <dl className="ac__stats count-in">
-                    {stats.map((x) => <div key={x.l}><dt>{x.l}</dt><dd><CountUp value={x.v} /></dd><span className="t-mono">{x.s}</span></div>)}
+                    {stats.map((x) => <div key={x.l}><dt>{x.l}</dt><dd><CountUp value={x.v} /></dd><dd className="t-mono">{x.s}</dd></div>)}
                 </dl>
                 <p className="t-small ac__src reveal">Numbers from our <a href={CHAPTER.communityUrl} target="_blank" rel="noreferrer">official GDG community page</a>.</p>
                 <h3 className="t-h2 ac__offers-title reveal">What you get as a member</h3>

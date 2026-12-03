@@ -6,10 +6,13 @@ import { FINISHES, MAX_NAME, cleanName, decodeBadge, encodeBadge } from "@/lib/b
 import { UNOFFICIAL, barcode, checkCode, memberCode, qrMatrix, qrPath, renderIdPng } from "@/lib/idcard";
 import { canHover, prefersReducedMotion } from "@/lib/tier";
 import { useReveal } from "@/lib/hooks";
+import { SITE_URL } from "@/lib/seo";
+import { scrollToEl } from "@/context/ScrollContext";
 import "./id.css";
 
 const IDS = ALL_DOMAINS.map((d) => d.id);
-const badgeLink = (name, domainId, finish) => `${window.location.origin}/#badge=${encodeBadge({ name: name || "Your name", domainId, finish })}`;
+// Always the public site, so a QR printed from a preview build still opens the real checker.
+const badgeLink = (name, domainId, finish) => `${SITE_URL}/#badge=${encodeBadge({ name: name || "Your name", domainId, finish })}`;
 
 /** QR matrix for a link; the QR code library is only fetched when this section renders. */
 function useQr(text) {
@@ -108,11 +111,22 @@ export default function MintBadge() {
     const ref = useReveal();
     const inputRef = useRef(null);
     const { complete } = useFragments();
-    const [shared] = useState(() => (window.location.hash.startsWith("#badge=") ? decodeBadge(window.location.hash.slice(7), IDS) : null));
-    const [fromFriend, setFromFriend] = useState(!!shared);
-    const [name, setName] = useState(shared?.name || "");
-    const [domainId, setDomainId] = useState(shared?.domainId || "webDevelopmentTeam");
-    const [finish, setFinish] = useState(shared?.finish || "glossy");
+    const [shared, setShared] = useState(null);
+    const [fromFriend, setFromFriend] = useState(false);
+    const [name, setName] = useState("");
+    const [domainId, setDomainId] = useState("webDevelopmentTeam");
+    const [finish, setFinish] = useState("glossy");
+    // A friend's shared badge arrives in the URL hash, which only exists in the browser,
+    // so it is read after hydration.
+    useEffect(() => {
+        if (!window.location.hash.startsWith("#badge=")) return;
+        const b = decodeBadge(window.location.hash.slice(7), IDS);
+        if (!b) return;
+        setShared(b); setFromFriend(true);
+        if (b.name) setName(b.name);
+        if (b.domainId) setDomainId(b.domainId);
+        if (b.finish) setFinish(b.finish);
+    }, []);
     const [status, setStatus] = useState("");
     const [busy, setBusy] = useState(false);
     const timer = useRef(0);
@@ -124,7 +138,7 @@ export default function MintBadge() {
 
     useEffect(() => {
         if (!shared) return;
-        const t = setTimeout(() => document.getElementById("join")?.scrollIntoView({ behavior: "smooth" }), 300);
+        const t = setTimeout(() => scrollToEl(document.getElementById("join")), 300);
         return () => clearTimeout(t);
     }, [shared]);
     useEffect(() => () => clearTimeout(timer.current), []);

@@ -123,7 +123,7 @@ export default function PortalScene({ tier, progress, pointer, active, onReady, 
             const phone = size.w <= 760;
             const pxToWorld = (HALF_H * aspect) / (size.w / 2);
             const gapPx = phone ? 0.14 * size.w : clampPx(190, 0.22 * size.w, 330);
-            const doorPx = phone ? 0.3 * size.w : clampPx(150, 0.19 * size.w, 300);
+            const doorPx = phone ? 0.25 * size.w : clampPx(150, 0.19 * size.w, 300);
             const k = (doorPx * 0.69 * pxToWorld) / DX;
             const g = (gapPx * pxToWorld) / k;
             const intro = ease(clamp01((now - t0) / 900));
@@ -144,7 +144,7 @@ export default function PortalScene({ tier, progress, pointer, active, onReady, 
             tilt.y += (pt.x * 0.14 - tilt.y) * Math.min(1, dt * 4);
             root.rotation.set(tilt.x * (1 - o), tilt.y * (1 - o), 0);
             root.scale.setScalar(k * (0.92 + 0.08 * intro));
-            root.position.y = (phone ? HALF_H * 0.42 : -HALF_H * 0.02) + Math.sin(time * 0.8) * 0.03 * (1 - o);
+            root.position.y = (phone ? HALF_H * 0.5 : -HALF_H * 0.02) + Math.sin(time * 0.8) * 0.03 * (1 - o);
 
             camera.position.z = 9 - c * 8.4;
             camera.position.y = -c * 0.25;

@@ -5,10 +5,10 @@
 }
 .nav--solid { background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom-color: var(--line); }
 .nav__inner { height: 100%; width: min(1440px, 100% - 2 * clamp(16px, 3vw, 48px)); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.nav__logo { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; position: relative; user-select: none; -webkit-touch-callout: none; }
+.nav__logo { display: inline-flex; align-items: center; min-height: 44px; gap: 12px; color: var(--ink); text-decoration: none; position: relative; user-select: none; -webkit-touch-callout: none; }
 .nav__mark { position: relative; display: inline-flex; }
 .nav__seam { position: absolute; left: 50%; top: 4px; width: 3px; height: calc(100% - 8px); transform: translateX(-50%); border-radius: 2px; background: var(--seam, var(--blue)); transition: background var(--d-base); }
-.nav__name { font: 500 15px/1.1 var(--font-sans-stack); }
+.nav__name { font: 500 15px/1.1 var(--font-sans-stack); white-space: nowrap; }
 .nav__name b { font-weight: 500; color: var(--ink-3); }
 .nav__links { display: flex; align-items: center; gap: 4px; }
 .nav__links > a, .nav__teams > button {

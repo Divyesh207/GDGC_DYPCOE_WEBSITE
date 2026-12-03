@@ -10,7 +10,6 @@ import "./nav.css";
 const CommandPalette = lazy(() => import("./CommandPalette"));
 
 const SECTIONS = [
-    { id: "events", label: "Events" },
     { id: "people", label: "People" },
     { id: "faq", label: "FAQ" },
     { id: "contact", label: "Contact" },
@@ -136,9 +135,11 @@ export default function BracketNav() {
                                 <div className="teams-panel card" id="teams-panel">
                                     <div><p className="t-mono">Tech domains</p><TeamList items={tech} /></div>
                                     <div><p className="t-mono">Non-tech domains</p><TeamList items={non} /></div>
+                                    <Link to="/teams" className="teams-panel__all">All teams and the team finder →</Link>
                                 </div>
                             )}
                         </div>
+                        <NavLink to="/events">Events</NavLink>
                         {SECTIONS.map((s) => (
                             <a key={s.id} href={`/#${s.id}`} onClick={goSection(s.id)}>{s.label}</a>
                         ))}
@@ -162,7 +163,7 @@ export default function BracketNav() {
                 <Link to="/" onClick={onLogo} aria-current={isHome ? "page" : undefined}><i />Home</Link>
                 <button type="button" onClick={() => setSheet(true)} aria-expanded={sheet}><i />Teams</button>
                 <button type="button" onClick={() => setPalette(true)}><i />Search</button>
-                <a href="/#events" onClick={goSection("events")}><i />Events</a>
+                <Link to="/events" aria-current={pathname.startsWith("/events") ? "page" : undefined}><i />Events</Link>
                 <a href="/#join" onClick={goSection("join")} className="dock__join"><i />Join</a>
             </nav>
 
@@ -173,7 +174,10 @@ export default function BracketNav() {
                         <div className="sheet__head"><p className="t-h3">Teams</p><button className="icon-btn" onClick={() => setSheet(false)} aria-label="Close">✕</button></div>
                         <p className="t-mono">Tech domains</p><TeamList items={tech} />
                         <p className="t-mono">Non-tech domains</p><TeamList items={non} />
-                        <Link to="/about" className="btn btn--secondary" style={{ marginTop: 12 }}>About the chapter</Link>
+                        <div className="sheet__links">
+                            <Link to="/teams" className="btn btn--secondary">All teams</Link>
+                            <Link to="/about" className="btn btn--secondary">About the chapter</Link>
+                        </div>
                     </div>
                 </div>
             )}

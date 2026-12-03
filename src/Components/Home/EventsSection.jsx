@@ -1,10 +1,9 @@
 import { useMemo, useState } from "react";
 import { Btn, EmptyState, SectionHead } from "@/Components/brand/Brand";
 import { BoardingPass, TicketStub } from "@/Components/Events/EventTicket";
-import EventWheel from "@/Components/Events/EventWheel";
 import { nextEvent, pastEvents, verifiedEvents } from "@/data/events";
 import { CHAPTER } from "@/data/site";
-import { useReducedMotion, useReveal } from "@/lib/hooks";
+import { useReveal } from "@/lib/hooks";
 import { useScrollContext } from "@/context/ScrollContext";
 
 export function EventLedger({ limit }) {
@@ -35,8 +34,7 @@ export function EventLedger({ limit }) {
 export default function EventsSection() {
     const ref = useReveal();
     const { eventsRef } = useScrollContext();
-    const reduced = useReducedMotion();
-    const past = pastEvents().slice().reverse(); // oldest first, so scrolling moves forward in time
+    const recent = pastEvents().slice(0, 3);
     return (
         <section id="events" ref={(el) => { ref.current = el; eventsRef.current = el; }} className="band" data-key="#34A853" aria-labelledby="events-title" data-c="EventsSection">
             <div className="wrap" style={{ "--key": "var(--green)" }}>
@@ -44,11 +42,15 @@ export default function EventsSection() {
                     Everything here comes from our official GDG community page, where you can RSVP to the next one.
                 </SectionHead>
                 <div className="events__next reveal"><BoardingPass event={nextEvent()} /></div>
-                <h3 className="t-h3 events__past reveal">Past events</h3>
-                {past.length > 1 && !reduced ? <EventWheel events={past} /> : <div className="reveal"><EventLedger limit={6} /></div>}
+                {recent.length > 0 && (
+                    <>
+                        <h3 className="t-h3 events__past reveal">Latest</h3>
+                        <div className="ledger ledger--3 swipe-m stagger">{recent.map((e) => <TicketStub key={e.id} event={e} />)}</div>
+                    </>
+                )}
                 <div className="events__more reveal">
                     <Btn href={CHAPTER.communityUrl}>Get notified about new events</Btn>
-                    <Btn to="/allEvents" variant="secondary">All events</Btn>
+                    <Btn to="/events" variant="secondary">All events</Btn>
                 </div>
             </div>
         </section>

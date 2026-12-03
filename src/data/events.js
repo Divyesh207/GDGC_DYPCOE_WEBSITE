@@ -7,7 +7,11 @@
  * titles, dates and photos appear on another chapter's website, so they stay hidden.
  *
  * Shape:
- * { id, title, date: "YYYY-MM-DD", time?, venue?, type, summary?, themes?, rsvps?, url?, domainIds: [], verified }
+ * { id, title, date: "YYYY-MM-DD", time?, venue?, type, summary?, themes?, rsvps?, url?, rsvpUrl?, domainIds: [], verified,
+ *   recap?: ["paragraph", …],            // written after the event, by the chapter
+ *   speakers?: [{ name, role? }],         // only people the event page names
+ *   photos?: [{ src, alt, width, height }] } // real photos from the Media team (e.g. Cloudinary URLs)
+ * Event pages show recap, speakers and gallery sections only when they have content.
  */
 const COMMUNITY_EVENTS = "https://gdg.community.dev/events/details/";
 

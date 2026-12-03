@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Btn, Mark } from "@/Components/brand/Brand";
 import { ALL_DOMAINS, CHAPTER } from "@/data/site";
 import { formatDate } from "@/data/events";
@@ -8,7 +9,8 @@ import "./events.css";
 const domainOf = (e) => ALL_DOMAINS.find((d) => e.domainIds?.includes(d.id));
 
 /** The next-event boarding pass. With no verified upcoming event it shows an honest "being planned" state. */
-export function BoardingPass({ event }) {
+export function BoardingPass({ event, level = 3 }) {
+    const H = `h${level}`;
     const [torn, setTorn] = useState(false);
     const drag = useRef(null);
     const stub = useRef(null);
@@ -31,17 +33,21 @@ export function BoardingPass({ event }) {
         <div className={`pass ${torn ? "pass--torn" : ""}`} data-c="BoardingPass">
             <div className="pass__main">
                 <p className="t-mono pass__kicker">{event ? `NEXT EVENT · ${event.type || "EVENT"}` : "NEXT EVENT · BEING PLANNED"}</p>
-                <h3 className="t-h2 pass__title">{event ? event.title : "The next event is being planned"}</h3>
-                <dl className="pass__fields">
-                    <div><dt>GATE</dt><dd>{event?.venue || (event ? "DYPCOE" : "—")}</dd></div>
-                    <div><dt>BOARDS</dt><dd>{event?.time || "—"}</dd></div>
-                    <div><dt>TRACK</dt><dd>{dom?.shortName || (event ? "All" : "—")}</dd></div>
-                    <div><dt>DATE</dt><dd>{event ? formatDate(event.date) : "TBA"}</dd></div>
-                </dl>
+                <H className="t-h2 pass__title">{event ? <Link to={`/events/${event.id}`}>{event.title}</Link> : "The next event will be announced soon"}</H>
+                {event ? (
+                    <dl className="pass__fields">
+                        <div><dt>GATE</dt><dd>{event.venue || "DYPCOE"}</dd></div>
+                        {event.time && <div><dt>BOARDS</dt><dd>{event.time}</dd></div>}
+                        <div><dt>TRACK</dt><dd>{dom?.shortName || "All"}</dd></div>
+                        <div><dt>DATE</dt><dd>{formatDate(event.date)}</dd></div>
+                    </dl>
+                ) : (
+                    <p className="pass__empty">Events are announced on our GDG community page first. Follow the chapter there and you’ll get an email when RSVPs open.</p>
+                )}
                 <div className="pass__actions">
                     {event ? (
                         <>
-                            <Btn href={event.rsvpUrl || CHAPTER.communityUrl}>RSVP</Btn>
+                            <Btn href={event.rsvpUrl || event.url || CHAPTER.communityUrl}>RSVP</Btn>
                             <Btn variant="secondary" onClick={() => downloadIcs(event)}>Add to calendar</Btn>
                         </>
                     ) : (
@@ -77,14 +83,14 @@ export function TicketStub({ event, featured = false }) {
             </div>
             <div className="ticket__body">
                 <p className="t-mono ticket__type"><i />{event.type}{event.themes?.length ? ` · ${event.themes.join(" · ")}` : ""}</p>
-                <h3 className="ticket__title">{event.title}</h3>
+                <h3 className="ticket__title"><Link to={`/events/${event.id}`} className="ticket__open">{event.title}</Link></h3>
                 {event.summary && <p className="ticket__summary">{event.summary}</p>}
                 <dl className="ticket__meta">
                     {event.venue && <div><dt>Where</dt><dd>{event.venue}</dd></div>}
                     {event.time && <div><dt>When</dt><dd>{event.time}</dd></div>}
                     {event.rsvps && <div><dt>RSVPs</dt><dd>{event.rsvps.toLocaleString("en-IN")}</dd></div>}
                 </dl>
-                {event.url && <a className="ticket__link" href={event.url} target="_blank" rel="noreferrer">Event page ↗</a>}
+                <span className="ticket__link t-mono" aria-hidden="true">Details →</span>
             </div>
         </article>
     );

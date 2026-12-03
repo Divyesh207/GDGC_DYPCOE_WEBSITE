@@ -4,7 +4,7 @@
    visitor picks a theme. `.night` forces night tokens on a band.
    ========================================================== */
 :root {
-    --font-sans-stack: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-sans-stack: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-mono-stack: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     --blue: #4285F4; --red: #EA4335; --yellow: #FBBC04; --green: #34A853;
@@ -98,11 +98,9 @@ img { max-width: 100%; }
 /* ---------- section heading ---------- */
 .sec-head { display: grid; gap: 14px; margin-bottom: clamp(36px, 5vw, 64px); max-width: 860px; }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-3); }
-/* eyebrow mark: a small four-colour sparkle that turns slowly */
+/* eyebrow mark: a small four-colour sparkle */
 .eyebrow::before { content: ""; width: 14px; height: 14px; flex: none; background: conic-gradient(#4285F4 0 25%, #34A853 0 50%, #FBBC04 0 75%, #EA4335 0);
-    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: spark-spin 9s linear infinite; }
-@keyframes spark-spin { to { rotate: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .eyebrow::before { animation: none; } }
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
 .sec-head p { margin: 0; max-width: 64ch; }
 .sec-head h2 { margin: 0; }
 
@@ -142,6 +140,17 @@ img { max-width: 100%; }
 /* ---------- reveal ---------- */
 .reveal { opacity: 0; transform: translateY(16px); transition: opacity var(--d-slow) var(--ease-out), transform var(--d-slow) var(--ease-out); }
 .reveal.is-in { opacity: 1; transform: none; }
+/* Where the browser can drive it from scroll, the reveal needs no JavaScript: content that is
+   already on screen at load is drawn fully visible in the first paint (good for LCP), and the
+   rest fades in as it enters. Other browsers fall back to the IntersectionObserver above. */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .reveal, .reveal.is-in { opacity: 1; transform: none; transition: none; animation: reveal-in linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    }
+}
+/* Movement only: a fade would leave text near the bottom edge half-transparent (and failing
+   contrast) for as long as the page rests there. */
+@keyframes reveal-in { from { transform: translateY(24px); } }
 
 /* ---------- x-ray mode (press X) ---------- */
 html.xray * { outline: 1px dashed color-mix(in srgb, var(--blue) 55%, transparent) !important; outline-offset: -1px; }
@@ -176,3 +185,23 @@ html.xray [data-c]::after {
     .split, .clip-in, .clip-in img, .stagger > * { clip-path: none !important; transform: none !important; opacity: 1 !important; }
     .parallax img { animation: none !important; }
 }
+
+/* ---------- phones: less scrolling ----------
+   .swipe-m turns a stack of cards into a sideways swipe row on phones, edge to edge, with the
+   next card peeking in. .swipe-m--2 swipes two rows at a time (for short items). */
+@media (max-width: 760px) {
+    .band { padding-block: 64px; }
+    .sec-head { margin-bottom: 28px; }
+    .swipe-m {
+        display: grid !important; grid-auto-flow: column; grid-template-columns: none !important; grid-auto-columns: min(84%, 340px);
+        overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+        margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter) 8px; scroll-padding-inline: var(--gutter); gap: 14px;
+    }
+    .swipe-m::-webkit-scrollbar { display: none; }
+    .swipe-m > * { scroll-snap-align: start; min-width: 0; }
+    .swipe-m--2 { grid-template-rows: repeat(2, auto); grid-auto-columns: min(78%, 300px); gap: 10px 12px; }
+}
+/* Horizontal scrollers that scroll by swipe or drag, without the grey scrollbar line
+   (used by the team navigation strip on team pages). */
+.scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }

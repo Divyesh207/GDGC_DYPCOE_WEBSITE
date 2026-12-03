@@ -78,7 +78,7 @@ export async function renderIdPng({ name, team, color, code, cycle, finish, link
     g.lineCap = "round"; g.lineWidth = 22;
     [["#EA4335", 170, 140, 110, 188], ["#4285F4", 110, 188, 170, 236], ["#34A853", 222, 140, 282, 188], ["#FBBC04", 282, 188, 222, 236]]
         .forEach(([col, x1, y1, x2, y2]) => { g.strokeStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); });
-    const font = (w, s, fam = "Instrument Sans") => `${w} ${s}px "${fam}", system-ui, sans-serif`;
+    const font = (w, s, fam = "Instrument Sans Variable") => `${w} ${s}px "${fam}", system-ui, sans-serif`;
     g.fillStyle = "#A7ADBA"; g.font = font(600, 26, "JetBrains Mono");
     g.fillText("GDG ON CAMPUS · DYPCOE", 330, 180); g.fillText(`MEMBER ID · ${cycle}`, 330, 218);
     // name (wrap)

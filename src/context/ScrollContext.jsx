@@ -2,9 +2,18 @@ import React, { createContext, useContext, useRef } from "react";
 
 const ScrollContext = createContext();
 
-/** Scrolls with Lenis when it is running (desktop), otherwise natively. */
-function scrollToEl(el) {
+let cvTimer = 0;
+/**
+ * Scrolls with Lenis when it is running (desktop), otherwise natively. Home sections use
+ * content-visibility: auto, so their heights are estimates until rendered; for the length of a
+ * jump every section renders for real, so the target position is exact.
+ */
+export function scrollToEl(el) {
     if (!el) return;
+    const html = document.documentElement;
+    html.classList.add("cv-off");
+    clearTimeout(cvTimer);
+    cvTimer = setTimeout(() => html.classList.remove("cv-off"), 1600);
     if (window.__lenis) window.__lenis.scrollTo(el, { offset: -72 });
     else el.scrollIntoView({ behavior: "smooth" });
 }

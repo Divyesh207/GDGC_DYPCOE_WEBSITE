@@ -51,7 +51,7 @@ export default function CommitGraph() {
                     ))}
                 </div>
 
-                <article className="journey__panel" key={m.id} role="tabpanel" style={{ "--c": colourOf(m.branch) }} aria-live="polite">
+                <div className="journey__panel" key={m.id} role="tabpanel" style={{ "--c": colourOf(m.branch) }} aria-live="polite">
                     <div className="journey__when">
                         <span className="t-mono">{String(i + 1).padStart(2, "0")} / {String(TIMELINE.length).padStart(2, "0")}</span>
                         <b>{m.date}</b>
@@ -68,7 +68,7 @@ export default function CommitGraph() {
                             <span className="t-mono">{m.stat.label}</span>
                         </div>
                     )}
-                </article>
+                </div>
 
                 <div className="journey__nav">
                     <button type="button" className="btn btn--secondary btn--sm" onClick={() => go(i - 1)} disabled={i === 0}>← Earlier</button>

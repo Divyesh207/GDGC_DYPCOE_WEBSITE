@@ -27,7 +27,7 @@ export default function ClosingFooter() {
                         <p className="t-body-l">Membership is free. Join on the GDG community page to get every event announcement, then come and meet the teams.</p>
                         <div className="foot__actions">
                             <Btn href={CHAPTER.communityUrl}>Join GDGC DYPCOE</Btn>
-                            <Btn to="/#find-your-team" variant="secondary">Find your team</Btn>
+                            <Btn to="/teams#find-your-team" variant="secondary">Find your team</Btn>
                         </div>
                         <ul className="foot__socials" aria-label="Official social media">
                             {SOCIALS.map((s) => (
@@ -57,11 +57,11 @@ export default function ClosingFooter() {
                     <div>
                         <p className="foot__h">Chapter</p>
                         <Link className="t-small" to="/about">About us</Link>
-                        <Link className="t-small" to="/allEvents">Events</Link>
+                        <Link className="t-small" to="/events">Events</Link>
                         <Link className="t-small" to="/#faq">FAQ</Link>
                         <Link className="t-small" to="/#contact">Contact</Link>
                         <Link className="t-small" to="/#join">Make your badge</Link>
-                        <Link className="t-small" to="/event-registration">Event registration</Link>
+                        <Link className="t-small" to="/event-registration">Register for an event</Link>
                     </div>
                 </div>
 

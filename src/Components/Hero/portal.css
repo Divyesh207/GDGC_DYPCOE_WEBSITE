@@ -18,11 +18,11 @@
 
 /* rim lights: orbit, then converge into the ring as it opens */
 .portal__lights { position: absolute; inset: 0; animation: orbit 20s linear infinite; transform-origin: 50% var(--cy); transform: scale(calc(1 - var(--ring) * .5)); opacity: calc(1 - var(--pass)); }
-.portal__lights i { position: absolute; width: 38vmax; height: 38vmax; border-radius: 50%; filter: blur(70px); opacity: .26; left: 50%; top: var(--cy); translate: -50% -50%; }
-.portal__lights i:nth-child(1) { background: var(--blue); transform: translate(-16vmax, -10vmax); }
-.portal__lights i:nth-child(2) { background: var(--red); transform: translate(16vmax, -8vmax); }
-.portal__lights i:nth-child(3) { background: var(--yellow); transform: translate(12vmax, 12vmax); }
-.portal__lights i:nth-child(4) { background: var(--green); transform: translate(-14vmax, 10vmax); }
+.portal__lights i { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; background: radial-gradient(closest-side, var(--g), transparent); opacity: .3; left: 50%; top: var(--cy); translate: -50% -50%; }
+.portal__lights i:nth-child(1) { --g: var(--blue); transform: translate(-16vmax, -10vmax); }
+.portal__lights i:nth-child(2) { --g: var(--red); transform: translate(16vmax, -8vmax); }
+.portal__lights i:nth-child(3) { --g: var(--yellow); transform: translate(12vmax, 12vmax); }
+.portal__lights i:nth-child(4) { --g: var(--green); transform: translate(-14vmax, 10vmax); }
 @keyframes orbit { to { rotate: 360deg; } }
 [data-theme="dark"] .portal__lights i { opacity: .14; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .portal__lights i { opacity: .14; } }
@@ -35,7 +35,7 @@
     mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
     opacity: calc(min(1, var(--ring) * 12) * (1 - var(--pass)));
     filter: drop-shadow(0 0 18px rgb(66 133 244 / .45));
-    animation: orbit 6s linear infinite; pointer-events: none;
+    pointer-events: none;
 }
 .portal__floor { position: absolute; left: 50%; top: 79%; width: min(980px, 80vw); height: 70px; translate: -50% 0; border-radius: 50%; background: rgb(14 16 20 / .09); filter: blur(18px); opacity: calc(1 - var(--open)); }
 
@@ -64,10 +64,15 @@
 .portal__title span { display: inline-block; margin: 0 .12em; animation: word-in 900ms var(--ease-out) both; animation-delay: calc(350ms + var(--i) * 130ms); }
 @keyframes word-in { 0% { transform: translateY(14px); color: var(--c); } 55% { transform: none; color: var(--c); } 100% { color: var(--ink); } }
 .portal__lede { margin: 0; max-width: 46ch; }
+.portal__proof { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 4px 0 0; padding: 0; list-style: none; color: var(--ink-3); }
+.portal__proof li { display: inline-flex; gap: 6px; align-items: baseline; }
+.portal__proof li + li::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); align-self: center; margin-right: 12px; }
+.portal__proof b { color: var(--ink); font-weight: 600; }
+.portal__hint { background: none; border: 0; padding: 8px 0; cursor: pointer; }
 .portal__ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
 .portal__coords, .portal__hint { position: absolute; z-index: 4; bottom: 28px; color: var(--ink-3); text-decoration: none; opacity: calc(1 - var(--head)); }
-.portal__coords { left: clamp(16px, 3vw, 48px); }
-.portal__hint { right: clamp(16px, 3vw, 48px); animation: hint 2.4s var(--ease-scrub) infinite; }
+.portal__coords { left: clamp(16px, 3vw, 48px); padding-block: 3px; }
+.portal__hint { right: clamp(16px, 3vw, 48px); }
 @keyframes hint { 50% { transform: translateY(4px); } }
 
 @media (max-width: 1100px) { .portal__title { font-size: clamp(36px, 5.2vw, 56px); } }
@@ -76,14 +81,16 @@
 }
 @media (max-width: 760px) {
     .portal { height: 165vh; }
-    .portal__stage { --gap: 14vw; --door: 30vw; --cy: 30%; }
-    .portal__floor { top: 46%; width: 78vw; }
-    .portal__copy { top: auto; bottom: 136px; translate: -50% 0; width: calc(100% - 40px); justify-items: start; text-align: left; }
+    .portal__stage { --gap: 12vw; --door: 24vw; --cy: 21%; }
+    .portal__floor { top: 33%; width: 70vw; }
+    .portal__lights { animation: none; }
+    .portal__copy { top: auto; bottom: 120px; gap: 14px; translate: -50% 0; width: calc(100% - 40px); justify-items: start; text-align: left; }
     .portal__title { font-size: clamp(36px, 11vw, 46px); }
     .portal__title span { margin: 0 .22em 0 0; }
     .portal__ctas { justify-content: flex-start; width: 100%; }
     .portal__ctas .btn { flex: 1 1 auto; justify-content: center; }
-    .portal__coords { bottom: 104px; }
+    .portal__coords { display: none; }
+    .portal__proof { justify-content: flex-start; }
     .portal__hint { display: none; }
     .portal__paper { --hole: calc(var(--ring) * 120vmax); }
     .portal__ring { width: calc(var(--ring) * 240vmax); }
@@ -96,3 +103,6 @@
     .portal__door--r { transform: rotateY(-20deg); }
     .portal__copy, .portal__coords { opacity: 1; transform: none; filter: none; }
 }
+
+/* Hold the headline's entrance until the loading screen lifts. */
+.portal[data-boot="true"] .portal__title span { animation-play-state: paused; }

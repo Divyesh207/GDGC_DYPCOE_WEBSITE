@@ -1,23 +1,39 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { FRAGMENTS, FragmentsContext, useFragments } from "./context";
 
 const KEY = "gdgc-fragments";
+const NONE = [];
+
+/* Found fragments live in localStorage. Read through an external store so the prerendered HTML
+   (nothing found) hydrates cleanly and the saved progress appears right after. */
+const listeners = new Set();
+let cache = null;
+const read = () => {
+    if (cache) return cache;
+    try { cache = JSON.parse(localStorage.getItem(KEY) || "[]").filter((f) => FRAGMENTS.some((x) => x.id === f)); }
+    catch { cache = NONE; }
+    return cache;
+};
+const store = {
+    subscribe: (cb) => { listeners.add(cb); return () => listeners.delete(cb); },
+    get: read,
+    add: (id) => {
+        const prev = read();
+        if (prev.includes(id)) return null;
+        cache = [...prev, id];
+        try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch { /* storage unavailable */ }
+        listeners.forEach((cb) => cb());
+        return cache;
+    },
+};
 
 export function FragmentsProvider({ children }) {
-    const [found, setFound] = useState(() => {
-        try { return JSON.parse(localStorage.getItem(KEY) || "[]").filter((f) => FRAGMENTS.some((x) => x.id === f)); }
-        catch { return []; }
-    });
+    const found = useSyncExternalStore(store.subscribe, store.get, () => NONE);
     const [toast, setToast] = useState(null);
 
     const find = useCallback((id) => {
-        setFound((prev) => {
-            if (prev.includes(id)) return prev;
-            const next = [...prev, id];
-            try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
-            setToast({ id, n: next.length });
-            return next;
-        });
+        const next = store.add(id);
+        if (next) setToast({ id, n: next.length });
     }, []);
 
     useEffect(() => {
@@ -49,9 +65,10 @@ export function FragmentsProvider({ children }) {
 export function FragmentTray() {
     const { found } = useFragments();
     return (
-        <span className="frag-tray" aria-label={`${found.length} of 4 fragments found`}>
+        <span className="frag-tray">
+            <span className="sr-only">{found.length} of 4 fragments found</span>
             {FRAGMENTS.map((f) => (
-                <i key={f.id} style={{ background: f.color, opacity: found.includes(f.id) ? 1 : 0.2 }} />
+                <i key={f.id} aria-hidden="true" style={{ background: f.color, opacity: found.includes(f.id) ? 1 : 0.2 }} />
             ))}
         </span>
     );

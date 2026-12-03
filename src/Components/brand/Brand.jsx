@@ -75,19 +75,25 @@ export function Chevron({ side = "left", arm = 260, stroke = 62, variant = "glas
     );
 }
 
-/** Bracket button. Renders <Link>, <a> or <button> depending on props. */
-export function Btn({ to, href, variant = "primary", size, children, className = "", brackets = true, ...rest }) {
+/**
+ * Button. Renders <Link>, <a> or <button> depending on props.
+ * Only the primary action carries the brand brackets, so they keep their meaning;
+ * links that leave the site get an arrow.
+ */
+export function Btn({ to, href, variant = "primary", size, children, className = "", brackets = variant === "primary", ...rest }) {
+    const ext = !!href && /^https?:/.test(href);
     const cls = `btn ${variant !== "primary" ? `btn--${variant}` : ""} ${size ? `btn--${size}` : ""} ${className}`.trim();
     const inner = (
         <>
             {brackets && <span className="br" aria-hidden="true">&lt;</span>}
             <span>{children}</span>
             {brackets && <span className="br" aria-hidden="true">&gt;</span>}
+            {ext && !brackets && <span className="btn__ext" aria-hidden="true">↗</span>}
+            {ext && <span className="sr-only"> (opens in a new tab)</span>}
         </>
     );
     if (to) return <Link to={to} className={cls} {...rest}>{inner}</Link>;
     if (href) {
-        const ext = /^https?:/.test(href);
         return <a href={href} className={cls} {...(ext ? { target: "_blank", rel: "noreferrer" } : {})} {...rest}>{inner}</a>;
     }
     return <button type="button" className={cls} {...rest}>{inner}</button>;

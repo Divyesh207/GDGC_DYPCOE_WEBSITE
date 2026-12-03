@@ -13,7 +13,7 @@
 }
 @keyframes id-in { from { transform: translateY(-24px) rotateX(-8deg); opacity: 0; } }
 .idcard::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background: var(--c); transition: background var(--d-base); }
-.idcard::after { content: ""; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px; border-radius: 50%; background: var(--c); opacity: .3; filter: blur(50px); z-index: -1; transition: background var(--d-base); }
+.idcard::after { content: ""; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); opacity: .3; z-index: -1; transition: background var(--d-base); }
 .idcard__clip { position: absolute; top: 14px; left: 50%; translate: -50% 0; width: 54px; height: 10px; border-radius: 6px; background: #2a3040; }
 .idcard__top { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
 .idcard__top .t-mono { color: #A7ADBA; font-size: 10.5px; line-height: 1.5; }
@@ -63,7 +63,7 @@
 .mint__share > span { width: 100%; color: var(--ink-3); }
 .mint__share a.chip { text-decoration: none; color: inherit; }
 .idcheck { border-top: 1px solid var(--line); padding-top: 14px; }
-.idcheck summary { cursor: pointer; color: var(--ink-2); }
+.idcheck summary { cursor: pointer; color: var(--ink-2); padding-block: 8px; }
 .idcheck__form { display: grid; gap: 12px; margin-top: 14px; }
 .idcheck__form p { margin: 0; }
 .idcheck select { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink); font: inherit; }
@@ -71,3 +71,11 @@
 .idcheck__result[data-result="match"] { color: var(--green-ink, #34A853); }
 .idcheck__result[data-result="nomatch"] { color: var(--red-ink, #EA4335); }
 @media (max-width: 600px) { .idcard__qr svg { width: 48px; height: 48px; } .idcard__stamp { top: 46px; } .idcard__unofficial { font-size: 7.5px; } }
+
+/* Phones: keep everything in the form inside its column. A grid column sized by its widest
+   child grew to fit the one-line "Become a real member…" link and the long team names in the
+   checker's select, which pushed the inputs past the screen edge. */
+.mint__form, .idcheck__form { grid-template-columns: minmax(0, 1fr); }
+.mint__form .field input, .idcheck select { width: 100%; min-width: 0; box-sizing: border-box; }
+.mint__form > .btn--ghost { white-space: normal; line-height: 1.35; text-align: left; justify-self: start; max-width: 100%; height: auto; padding-block: 10px; }
+.idcheck summary { overflow-wrap: anywhere; }

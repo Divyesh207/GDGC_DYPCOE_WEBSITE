@@ -23,11 +23,11 @@ export default function ClearWriting() {
         <div className="xp xp-docs">
             <ol className="xp-docs__pairs">
                 {PAIRS.map((p, i) => (
-                    <li key={i} role="radiogroup" aria-label={`Sentence ${i + 1}`}>
+                    <li key={i}><div className="xp-docs__pair" role="radiogroup" aria-label={`Sentence ${i + 1}`}>
                         {p.map((s, k) => (
                             <button key={k} type="button" role="radio" aria-checked={choice[i] === k} onClick={() => setChoice(choice.map((c, j) => (j === i ? k : c)))}>{s}</button>
                         ))}
-                    </li>
+                    </div></li>
                 ))}
             </ol>
             <div className="xp-docs__score">

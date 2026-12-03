@@ -37,6 +37,17 @@
     -webkit-background-clip: text; background-clip: text; color: transparent; transition: background-position 1.4s var(--ease-out);
 }
 .force.is-in .force__word { background-position: 0 0; }
+/* Phones and tablets: each word lights up in its colour while it crosses the middle of the
+   screen and settles back to ink as it leaves, driven by scroll position (no JavaScript). */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .force .force__word, .force.is-in .force__word {
+            background-image: linear-gradient(100deg, var(--ink) 0 22%, var(--c) 38% 62%, var(--ink) 78% 100%);
+            transition: none; animation: force-sweep linear both; animation-timeline: view(); animation-range: entry 40% exit 60%;
+        }
+    }
+}
+@keyframes force-sweep { 0% { background-position: 100% 0; } 35%, 65% { background-position: 50% 0; } 100% { background-position: 0 0; } }
 .force p { margin: 0; max-width: 44ch; }
 
 /* ---------- Pulse ---------- */
@@ -92,6 +103,7 @@
 .ac__stats dt { order: 2; font-size: 15px; color: var(--ink-2); }
 .ac__stats dd { order: 1; margin: 0; font-size: clamp(36px, 4vw, 52px); line-height: 1; letter-spacing: -.035em; font-weight: 600; }
 .ac__stats .t-mono { order: 3; color: var(--ink-3); font-size: 12px; }
+.ac__stats dd.t-mono { letter-spacing: normal; font-weight: 400; line-height: 1.4; }
 .ac__src { margin: 0; }
 .ac__offers-title { margin: clamp(48px, 6vw, 72px) 0 18px; }
 .ac__offers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
@@ -159,7 +171,7 @@
 .journey__when { display: grid; gap: 8px; align-content: start; }
 .journey__when .t-mono { color: var(--ink-3); }
 .journey__when b { font-size: clamp(40px, 5vw, 72px); line-height: .95; letter-spacing: -.04em; font-weight: 600; color: var(--c); }
-.journey__when em { font-style: normal; justify-self: start; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--ink); }
+.journey__when em, .journey__when em.t-mono { font-style: normal; justify-self: start; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--ink); }
 .journey__what h3 { margin: 0 0 12px; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.1; letter-spacing: -.02em; font-weight: 600; text-wrap: balance; }
 .journey__what p { margin: 0; }
 .journey__src { margin-top: 14px !important; color: var(--ink-3); }
@@ -234,3 +246,25 @@
 /* contact sits over the drifting code field */
 .contact { isolation: isolate; }
 .contact__grid { position: relative; z-index: 1; }
+
+/* ---------- rendering budget ----------
+   Home sections below the first screen skip style, layout and paint until they come near the
+   viewport. `auto` makes the browser remember each section's real height once it has rendered,
+   so the scrollbar does not jump. In-page jumps switch this off for a moment (ScrollContext). */
+:is(#about, #playground, #events, #people, #join, #faq, #contact).band { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
+.cv-off :is(#about, #playground, #events, #people, #join, #faq, #contact).band { content-visibility: visible; }
+
+/* phones: two columns where items are short */
+@media (max-width: 760px) {
+    .ac__offers { grid-template-columns: 1fr 1fr; column-gap: 14px; }
+    .ac__offers li { padding: 16px 0 18px; gap: 4px; }
+    .ac__offers b { font-size: 15px; gap: 8px; }
+    .ac__offers span { font-size: 13.5px; padding-left: 0; }
+    .ac__offers-title { margin-top: 40px; }
+    .contact__channels { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+    .contact__channels a { grid-template-columns: minmax(0, 1fr) 14px; gap: 2px 6px; padding: 12px 2px; }
+    .contact__channels a .t-mono { grid-column: 1 / -1; font-size: 12px; }
+    .contact__channels a b { font-size: 14px; overflow-wrap: anywhere; }
+    .contact__channels li:first-child, .contact__channels li:last-child { grid-column: 1 / -1; }
+    .forces--stack .wrap { gap: 40px; }
+}

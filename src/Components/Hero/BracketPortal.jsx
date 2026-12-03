@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Btn, Chevron } from "@/Components/brand/Brand";
-import { CHAPTER } from "@/data/site";
+import { CHAPTER, PULSE, ALL_DOMAINS } from "@/data/site";
+import { useReducedMotion, useTier } from "@/lib/hooks";
 import { detectTier } from "@/lib/tier";
-import { useReducedMotion } from "@/lib/hooks";
+import { setBooting, useBooting } from "@/Components/Boot/bootStore";
 import { useScrollContext } from "@/context/ScrollContext";
 import "./portal.css";
 
@@ -23,7 +24,9 @@ const easeOut = (t) => 1 - (1 - t) ** 3;
  */
 export default function BracketPortal() {
     const reduced = useReducedMotion();
-    const [tier, setTier] = useState(() => detectTier());
+    const detected = useTier();
+    const [failed, setFailed] = useState(null); // tier to fall back to if WebGL fails at runtime
+    const tier = failed ?? detected;
     const [ready, setReady] = useState(false);
     const [load3D, setLoad3D] = useState(false);
     const [visible, setVisible] = useState(true);
@@ -32,12 +35,22 @@ export default function BracketPortal() {
     const pointer = useRef({ x: 0, y: 0 });
     const { scrollToId } = useScrollContext();
 
+    // The WebGL brackets load straight away on every device that can run them (phones included).
+    useEffect(() => { if (tier >= 1) setLoad3D(true); }, [tier]);
+
+    // Loading screen (Components/Boot): stays up until the 3D brackets have drawn their first
+    // frame, so visitors never see the flat fallback swap to 3D. It also ends when 3D is not
+    // available (reduced motion, no WebGL, a failed context) or after 6 s at most.
+    const booting = useBooting();
     useEffect(() => {
-        if (tier === 0) return;
-        const start = () => setLoad3D(true);
-        const id = "requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 600);
-        return () => ("cancelIdleCallback" in window ? cancelIdleCallback(id) : clearTimeout(id));
-    }, [tier]);
+        // No loader without 3D, or when the visitor arrives at a section further down (/#faq).
+        if (reduced || detectTier() === 0 || window.location.hash) { setBooting(false); return; }
+        setBooting(true); // coming back to the home page from another page
+        const t = setTimeout(() => setBooting(false), 6000);
+        return () => clearTimeout(t);
+    }, [reduced]);
+    useEffect(() => { if (ready || failed !== null) setBooting(false); }, [ready, failed]);
+    useEffect(() => () => setBooting(false), []);
 
     // Scroll → eased CSS variables for every layer (one write per frame, no React re-render).
     useEffect(() => {
@@ -79,10 +92,12 @@ export default function BracketPortal() {
         pointer.current = { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: ((e.clientY - r.top) / r.height) * 2 - 1 };
     };
 
-    const show3D = tier > 0 && load3D && !reduced;
+    // WebGL on tier 1 (phones, tablets: lighter materials, two lights) and tier 2 (desktop).
+    // Tier 0 and reduced motion get the CSS doors.
+    const show3D = tier >= 1 && load3D && !reduced;
 
     return (
-        <section ref={section} className={`portal ${reduced ? "portal--static" : ""}`} data-tier={tier} data-ready={ready} data-key="#4285F4" aria-labelledby="hero-title" data-c="BracketPortal">
+        <section ref={section} className={`portal ${reduced ? "portal--static" : ""}`} data-tier={tier} data-ready={ready} data-boot={booting} data-key="#4285F4" aria-labelledby="hero-title" data-c="BracketPortal">
             <div className="portal__stage" onPointerMove={onMove}>
                 {/* The hero's own page, with a growing hole in it: the next section is already underneath
                     and rises into the opening, so there is no blank screen between the two. */}
@@ -101,7 +116,7 @@ export default function BracketPortal() {
                     <div className="portal__canvas" aria-hidden="true">
                         <Suspense fallback={null}>
                             <PortalScene tier={tier} progress={progress} pointer={pointer} active={visible}
-                                onReady={() => setReady(true)} onFail={() => { setReady(false); setTier((t) => (t === 2 ? 1 : 0)); }} />
+                                onReady={() => setReady(true)} onFail={() => { setReady(false); setFailed(tier === 2 ? 1 : 0); }} />
                         </Suspense>
                     </div>
                 )}
@@ -113,13 +128,18 @@ export default function BracketPortal() {
                     </h1>
                     <p className="portal__lede t-body-l">The student developer community at {CHAPTER.collegeFull}.</p>
                     <div className="portal__ctas">
-                        <Btn onClick={() => scrollToId("forces")}>Step inside</Btn>
-                        <Btn variant="secondary" href="#join" onClick={(e) => { e.preventDefault(); scrollToId("join"); }}>Make your member ID</Btn>
+                        <Btn to="/teams">Explore the teams</Btn>
+                        <Btn variant="secondary" href={CHAPTER.communityUrl}>Become a member</Btn>
                     </div>
+                    <ul className="portal__proof t-mono" aria-label="The chapter in numbers">
+                        <li><b>{PULSE.memberCount.toLocaleString("en-IN")}</b> members</li>
+                        <li><b>{ALL_DOMAINS.length}</b> teams</li>
+                        <li><b>Free</b> to join</li>
+                    </ul>
                 </div>
 
                 <a className="portal__coords t-mono" href={CHAPTER.mapsUrl} target="_blank" rel="noreferrer">{CHAPTER.coords.label}</a>
-                <span className="portal__hint t-mono" aria-hidden="true">scroll to open the brackets ↓</span>
+                <button type="button" className="portal__hint t-mono" onClick={() => scrollToId("forces")}>scroll to open the brackets ↓</button>
             </div>
         </section>
     );
