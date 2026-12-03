@@ -16,7 +16,7 @@ function DomainNavigation({ domains, activeDomainId, basePath, categoryName }) {
                             key={domain.id}
                             to={`${basePath}/${domain.id}`}
                             className={`
-                                flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium
+                                relative flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium
                                 whitespace-nowrap transition-all duration-200
                                 ${
                                     activeDomainId === domain.id
@@ -33,12 +33,12 @@ function DomainNavigation({ domains, activeDomainId, basePath, categoryName }) {
                                     : {}
                             }
                         >
-                            <span className="text-lg">
+                            <span className="text-lg" aria-hidden="true">
                                 {domain.icon && (
                                     <domain.icon className="w-5 h-5" />
                                 )}
                             </span>
-                            <span className="hidden sm:inline">
+                            <span className="sr-only sm:not-sr-only">
                                 {domain.shortName}
                             </span>
                         </Link>

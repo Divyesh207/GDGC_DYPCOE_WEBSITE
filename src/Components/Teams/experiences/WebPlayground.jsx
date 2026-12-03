@@ -28,10 +28,12 @@ export default function WebPlayground() {
     return (
         <div className="xp xp-web">
             <div className="xp-web__editor">
-                <div className="xp-tabs" role="tablist" aria-label="Code">
-                    {["html", "css"].map((t) => (
-                        <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t.toUpperCase()}</button>
-                    ))}
+                <div className="xp-tabs">
+                    <div role="tablist" aria-label="Code" className="xp-tabs__list">
+                        {["html", "css"].map((t) => (
+                            <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t.toUpperCase()}</button>
+                        ))}
+                    </div>
                     <button type="button" className="xp-tabs__reset" onClick={() => { setHtml(HTML); setCss(CSS); }}>Reset</button>
                 </div>
                 <textarea className="xp-code" spellCheck="false" aria-label={`${tab.toUpperCase()} editor`}

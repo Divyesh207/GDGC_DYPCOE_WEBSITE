@@ -1,338 +1,68 @@
-import React, { useState } from "react";
-import "./EventRegistration.css";
+import { Link } from "react-router-dom";
+import { Btn } from "@/Components/brand/Brand";
+import { TicketStub } from "@/Components/Events/EventTicket";
+import { pastEvents, upcomingEvents } from "@/data/events";
+import { CHAPTER } from "@/data/site";
+import { useReveal } from "@/lib/hooks";
+import "@/Components/Home/home.css";
+import "./events.css";
 
-const EventRegistration = () => {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    college: "",
-    eventType: "",
-    experience: "",
-    interests: [],
-    message: "",
-  });
+const STEPS = [
+    ["Join the chapter", "Become a member on our GDG community page. It is free."],
+    ["RSVP to the event", "Open the event on GDG community and press RSVP. That is your registration; there is no second form."],
+    ["Show up", "GDG community sends you the event details by email. Bring yourself, and your laptop for hands-on sessions."],
+];
 
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [errors, setErrors] = useState({});
+/**
+ * Registration happens on GDG community, so this page explains the two steps and links
+ * straight to the events with open RSVPs. It collects no personal data.
+ */
+export default function EventRegistration() {
+    const ref = useReveal();
+    const open = upcomingEvents();
+    const recent = pastEvents().slice(0, 2);
+    return (
+        <div className="page register" ref={ref} style={{ "--key": "var(--green)" }}>
+            <section className="wrap">
+                <header className="page-hero">
+                    <nav className="crumbs t-mono" aria-label="Breadcrumb"><Link to="/">home</Link><span aria-hidden="true">/</span><Link to="/events">events</Link><span aria-hidden="true">/</span><span aria-current="page">register</span></nav>
+                    <h1 className="t-display">Register for an event</h1>
+                    <p className="t-body-l">Every {CHAPTER.name} {CHAPTER.college} event takes RSVPs on the official GDG community page. Here is the whole process.</p>
+                </header>
 
-  const eventTypes = [
-    "Workshop",
-    "Webinar",
-    "Hackathon",
-    "Meetup",
-    "Conference",
-  ];
-  const experienceLevels = ["Beginner", "Intermediate", "Advanced"];
-  const interestOptions = [
-    "Web Development",
-    "Mobile Development",
-    "AI/ML",
-    "Cloud Computing",
-    "DevOps",
-    "Data Science",
-    "Cybersecurity",
-    "Other",
-  ];
-
-  const validateForm = () => {
-    const newErrors = {};
-
-    if (!formData.fullName.trim()) {
-      newErrors.fullName = "Name is required";
-    }
-    if (!formData.email.trim()) {
-      newErrors.email = "Email is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = "Invalid email format";
-    }
-    if (!formData.phone.trim()) {
-      newErrors.phone = "Phone number is required";
-    }
-    if (!formData.college.trim()) {
-      newErrors.college = "College/Organization is required";
-    }
-    if (!formData.eventType) {
-      newErrors.eventType = "Please select an event type";
-    }
-    if (!formData.experience) {
-      newErrors.experience = "Please select your experience level";
-    }
-    if (formData.interests.length === 0) {
-      newErrors.interests = "Please select at least one interest";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
-    if (errors[name]) {
-      setErrors({ ...errors, [name]: "" });
-    }
-  };
-
-  const handleInterestChange = (interest) => {
-    setFormData((prev) => ({
-      ...prev,
-      interests: prev.interests.includes(interest)
-        ? prev.interests.filter((i) => i !== interest)
-        : [...prev.interests, interest],
-    }));
-    if (errors.interests) {
-      setErrors({ ...errors, interests: "" });
-    }
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (validateForm()) {
-      // This form has no backend yet; registrations are handled on the official GDG community page.
-      setIsSubmitted(true);
-      setTimeout(() => {
-        setIsSubmitted(false);
-        setFormData({
-          fullName: "",
-          email: "",
-          phone: "",
-          college: "",
-          eventType: "",
-          experience: "",
-          interests: [],
-          message: "",
-        });
-      }, 9000);
-    }
-  };
-
-  return (
-    <div className="event-registration-page">
-      {/* Animated Background */}
-      <div className="google-background">
-        <div className="google-blob blob-1"></div>
-        <div className="google-blob blob-2"></div>
-        <div className="google-blob blob-3"></div>
-        <div className="google-blob blob-4"></div>
-      </div>
-
-      {/* Success Message */}
-      {isSubmitted && (
-        <div className="success-modal">
-          <div className="success-card">
-            <div className="success-icon">✓</div>
-            <h2>Details look good</h2>
-            <p>Registrations are confirmed on the official GDG community page. Open the event there to complete your RSVP.</p>
-            <p style={{ marginTop: 16 }}>
-              <a className="btn" href="https://gdg.community.dev/gdg-on-campus-dy-patil-college-of-engineering-pune-india/" target="_blank" rel="noreferrer">
-                <span className="br">&lt;</span>Open GDG community<span className="br">&gt;</span>
-              </a>
-            </p>
-          </div>
-        </div>
-      )}
-
-      <div className="registration-container">
-        {/* Header Section */}
-        <div className="header-section">
-          <div className="header-content">
-            <h1 className="main-title">
-              Join the<span className="gradient-text"> Innovation</span>
-            </h1>
-            <p className="subtitle">
-              Register now and be part of an extraordinary experience with Google
-              Developer Group
-            </p>
-            <div className="floating-icons">
-              <div className="icon-float icon-1">💻</div>
-              <div className="icon-float icon-2">🚀</div>
-              <div className="icon-float icon-3">🎯</div>
-              <div className="icon-float icon-4">⚡</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Form Section */}
-        <div className="form-wrapper">
-          <form onSubmit={handleSubmit} className="registration-form">
-            {/* Personal Information */}
-            <div className="form-section">
-              <h2 className="section-title">Personal Information</h2>
-              <div className="form-grid">
-                <div className="form-group">
-                  <label htmlFor="fullName" className="form-label">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    id="fullName"
-                    name="fullName"
-                    value={formData.fullName}
-                    onChange={handleInputChange}
-                    className={`form-input ${errors.fullName ? "error" : ""}`}
-                    placeholder="Your full name"
-                  />
-                  {errors.fullName && (
-                    <span className="error-message">{errors.fullName}</span>
-                  )}
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="email" className="form-label">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    className={`form-input ${errors.email ? "error" : ""}`}
-                    placeholder="you@example.com"
-                  />
-                  {errors.email && (
-                    <span className="error-message">{errors.email}</span>
-                  )}
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="phone" className="form-label">
-                    Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleInputChange}
-                    className={`form-input ${errors.phone ? "error" : ""}`}
-                    placeholder="+91 XXXXX XXXXX"
-                  />
-                  {errors.phone && (
-                    <span className="error-message">{errors.phone}</span>
-                  )}
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="college" className="form-label">
-                    College / Organization
-                  </label>
-                  <input
-                    type="text"
-                    id="college"
-                    name="college"
-                    value={formData.college}
-                    onChange={handleInputChange}
-                    className={`form-input ${errors.college ? "error" : ""}`}
-                    placeholder="Your college or organization"
-                  />
-                  {errors.college && (
-                    <span className="error-message">{errors.college}</span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Event Details */}
-            <div className="form-section">
-              <h2 className="section-title">Event Details</h2>
-              <div className="form-grid">
-                <div className="form-group">
-                  <label htmlFor="eventType" className="form-label">
-                    Select Event Type
-                  </label>
-                  <select
-                    id="eventType"
-                    name="eventType"
-                    value={formData.eventType}
-                    onChange={handleInputChange}
-                    className={`form-input ${errors.eventType ? "error" : ""}`}
-                  >
-                    <option value="">Choose an event...</option>
-                    {eventTypes.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
+                <ol className="steps reveal">
+                    {STEPS.map(([t, d], i) => (
+                        <li key={t} className="card">
+                            <span className="steps__n t-mono" aria-hidden="true">0{i + 1}</span>
+                            <h2 className="t-h3">{t}</h2>
+                            <p className="t-small">{d}</p>
+                        </li>
                     ))}
-                  </select>
-                  {errors.eventType && (
-                    <span className="error-message">{errors.eventType}</span>
-                  )}
+                </ol>
+                <div className="page-hero__actions reveal">
+                    <Btn href={CHAPTER.communityUrl}>Join the chapter (free)</Btn>
+                    <Btn to="/events" variant="secondary">See all events</Btn>
                 </div>
+            </section>
 
-                <div className="form-group">
-                  <label htmlFor="experience" className="form-label">
-                    Experience Level
-                  </label>
-                  <select
-                    id="experience"
-                    name="experience"
-                    value={formData.experience}
-                    onChange={handleInputChange}
-                    className={`form-input ${errors.experience ? "error" : ""}`}
-                  >
-                    <option value="">Select your level...</option>
-                    {experienceLevels.map((level) => (
-                      <option key={level} value={level}>
-                        {level}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.experience && (
-                    <span className="error-message">{errors.experience}</span>
-                  )}
+            <section className="band" aria-labelledby="open-title">
+                <div className="wrap">
+                    <h2 className="t-h1" id="open-title">{open.length ? "RSVPs open now" : "No RSVPs open right now"}</h2>
+                    {open.length ? (
+                        <div className="ledger">{open.map((e) => <TicketStub key={e.id} event={e} />)}</div>
+                    ) : (
+                        <>
+                            <p className="t-body-l register__lede">The next event will be listed here and on GDG community as soon as it is announced. Members get an email when RSVPs open.</p>
+                            {recent.length > 0 && (
+                                <>
+                                    <h3 className="t-h3 register__recent">Most recent</h3>
+                                    <div className="ledger">{recent.map((e) => <TicketStub key={e.id} event={e} />)}</div>
+                                </>
+                            )}
+                        </>
+                    )}
                 </div>
-              </div>
-            </div>
-
-            {/* Interests */}
-            <div className="form-section">
-              <h2 className="section-title">Your Interests</h2>
-              <div className="interests-grid">
-                {interestOptions.map((interest) => (
-                  <label key={interest} className="interest-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={formData.interests.includes(interest)}
-                      onChange={() => handleInterestChange(interest)}
-                    />
-                    <span className="checkbox-label">{interest}</span>
-                  </label>
-                ))}
-              </div>
-              {errors.interests && (
-                <span className="error-message">{errors.interests}</span>
-              )}
-            </div>
-
-            {/* Message */}
-            <div className="form-section">
-              <h2 className="section-title">Additional Message (Optional)</h2>
-              <div className="form-group">
-                <textarea
-                  name="message"
-                  value={formData.message}
-                  onChange={handleInputChange}
-                  className="form-input textarea"
-                  placeholder="Tell us anything else you'd like us to know..."
-                  rows="4"
-                ></textarea>
-              </div>
-            </div>
-
-            {/* Submit Button */}
-            <div className="submit-section">
-              <button type="submit" className="submit-button">
-                <span className="button-text">Register Now</span>
-                <span className="button-icon">→</span>
-              </button>
-            </div>
-          </form>
+            </section>
         </div>
-      </div>
-    </div>
-  );
-};
-
-export default EventRegistration;
+    );
+}

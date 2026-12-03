@@ -9,13 +9,13 @@ export function prefersReducedMotion() {
     return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
+/**
+ * Cheap feature check. Creating a real WebGL context here would start the GPU process during
+ * hydration (about 700 ms of main-thread time on a throttled phone), so the scenes themselves
+ * handle a context that fails to start.
+ */
 export function hasWebGL2() {
-    try {
-        const c = document.createElement("canvas");
-        return !!c.getContext("webgl2");
-    } catch {
-        return false;
-    }
+    return typeof window !== "undefined" && typeof window.WebGL2RenderingContext === "function";
 }
 
 let cached = null;

@@ -1,40 +1,13 @@
-import React, { useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import DomainPageLayout from "@/Components/Domains/DomainPageLayout";
-import {
-    getNonTechDomainsList,
-    getNonTechDomainById,
-    getDefaultNonTechDomain,
-} from "@/data/domains";
+import { getNonTechDomainsList, getNonTechDomainById } from "@/data/domains";
+import NotFound from "./NotFound";
 
-function NonTech() {
+/** /teams/nonTech/:teamParam. The bare /teams/nonTech goes to the team index; an unknown team is a 404. */
+export default function NonTech() {
     const { teamParam } = useParams();
-    const navigate = useNavigate();
-    const domains = getNonTechDomainsList();
-
-    // Get the active domain based on URL param, or default to first domain
-    const activeDomain = teamParam
-        ? getNonTechDomainById(teamParam)
-        : getDefaultNonTechDomain();
-
-    // Redirect to default domain if no param or invalid param
-    useEffect(() => {
-        if (!teamParam || !getNonTechDomainById(teamParam)) {
-            navigate(`/teams/nonTech/${getDefaultNonTechDomain().id}`, {
-                replace: true,
-            });
-        }
-    }, [teamParam, navigate]);
-
-    return (
-        <DomainPageLayout
-            domains={domains}
-            activeDomain={activeDomain}
-            basePath="/teams/nonTech"
-            categoryName="Non-Tech Domains"
-            categoryType="nonTech"
-        />
-    );
+    if (!teamParam) return <Navigate to="/teams" replace />;
+    const activeDomain = getNonTechDomainById(teamParam);
+    if (!activeDomain) return <NotFound />;
+    return <DomainPageLayout domains={getNonTechDomainsList()} activeDomain={activeDomain} basePath="/teams/nonTech" categoryName="Non-tech teams" />;
 }
-
-export default NonTech;

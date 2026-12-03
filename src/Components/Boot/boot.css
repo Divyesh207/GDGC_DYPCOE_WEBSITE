@@ -1,0 +1,24 @@
+/* ---------- home loading screen ---------- */
+.boot {
+    position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+    background: var(--paper); color: var(--ink);
+    transition: opacity 520ms var(--ease-out), visibility 0s linear 520ms;
+    /* Safety net without JavaScript (or if it fails): fade out by itself after 8 s. */
+    animation: boot-failsafe 400ms ease 8s forwards;
+}
+.boot[data-done="true"] { opacity: 0; visibility: hidden; pointer-events: none; animation: none; }
+@keyframes boot-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+.boot__inner { display: grid; justify-items: center; gap: 18px; transition: transform 520ms var(--ease-out); }
+.boot[data-done="true"] .boot__inner { transform: scale(1.06); }
+.boot__mark { animation: boot-breathe 1.6s ease-in-out infinite; }
+@keyframes boot-breathe { 50% { transform: scale(1.08); } }
+.boot__name { margin: 0; color: var(--ink-3); font-size: 13px; letter-spacing: .02em; }
+.boot__bar { position: relative; width: 132px; height: 3px; border-radius: 3px; overflow: hidden; background: var(--line); }
+.boot__bar i {
+    position: absolute; inset: 0; width: 40%; border-radius: inherit;
+    background: linear-gradient(90deg, #4285F4, #34A853, #FBBC04, #EA4335);
+    animation: boot-slide 1.1s cubic-bezier(.6, 0, .4, 1) infinite;
+}
+@keyframes boot-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+html.is-booting { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .boot__mark, .boot__bar i { animation: none; } }

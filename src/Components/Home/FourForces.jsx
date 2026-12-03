@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { FORCES } from "@/data/site";
 import { useMedia, useReducedMotion, useReveal, useSectionProgress } from "@/lib/hooks";
 import { useScrollContext } from "@/context/ScrollContext";
@@ -14,13 +15,14 @@ export default function FourForces() {
     const pinned = wide && !reduced;
     const [active, setActive] = useState(0);
     const { scrollToId } = useScrollContext();
+    const navigate = useNavigate();
     const ref = useSectionProgress((p) => {
         const i = Math.min(3, Math.floor(p * 4));
         setActive((prev) => (prev === i ? prev : i));
-    });
+    }, [pinned]);
     const revealRef = useReveal();
 
-    const go = (to) => (e) => { e.preventDefault(); scrollToId(to.replace("#", "")); };
+    const go = (to) => (e) => { e.preventDefault(); if (to.startsWith("#")) scrollToId(to.slice(1)); else navigate(to); };
     const jump = (i) => {
         const el = ref.current;
         if (!el) return;

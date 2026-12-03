@@ -1,25 +1,44 @@
-import { useEffect, useRef, useState, useCallback } from "react";
-import { prefersReducedMotion } from "./tier";
+import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
+import { detectTier, prefersReducedMotion } from "./tier";
+
+/*
+ * Browser-only values are read through useSyncExternalStore: the prerendered HTML and the first
+ * (hydrating) client render both use the server value, then React re-renders with the real one.
+ * That keeps hydration exact instead of patching mismatched markup.
+ */
+const mediaStore = (query) => ({
+    subscribe: (cb) => {
+        const mq = window.matchMedia(query);
+        mq.addEventListener?.("change", cb);
+        return () => mq.removeEventListener?.("change", cb);
+    },
+    get: () => window.matchMedia(query).matches,
+});
+const stores = new Map();
+const storeFor = (q) => { if (!stores.has(q)) stores.set(q, mediaStore(q)); return stores.get(q); };
+
+export function useMedia(query) {
+    const st = storeFor(query);
+    return useSyncExternalStore(st.subscribe, st.get, () => false);
+}
 
 export function useReducedMotion() {
-    const [r, setR] = useState(prefersReducedMotion);
-    useEffect(() => {
-        const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-        const on = () => setR(mq.matches);
-        mq.addEventListener?.("change", on);
-        return () => mq.removeEventListener?.("change", on);
-    }, []);
-    return r;
+    return useMedia("(prefers-reduced-motion: reduce)");
+}
+
+const noop = () => () => {};
+/** Visual performance tier (see lib/tier.js); 0 on the server and during hydration. */
+export function useTier() {
+    return useSyncExternalStore(noop, detectTier, () => 0);
 }
 
 /** True once the element has been within `margin` of the viewport (or while visible if `once` is false). */
 export function useInView({ margin = "200px", once = true, threshold = 0 } = {}) {
     const ref = useRef(null);
-    const [inView, setInView] = useState(() => typeof window !== "undefined" && !("IntersectionObserver" in window));
+    const [inView, setInView] = useState(false);
     useEffect(() => {
         const el = ref.current;
         if (!el) return;
-        if (!("IntersectionObserver" in window)) return;
         const io = new IntersectionObserver(
             ([e]) => {
                 if (e.isIntersecting) { setInView(true); if (once) io.disconnect(); }
@@ -64,7 +83,12 @@ export function useReveal() {
 }
 
 /** Scroll progress (0..1) of a tall section through the viewport, written to a ref and a CSS var. */
-export function useSectionProgress(onProgress) {
+/**
+ * Scroll progress (0–1) through the element on `ref`, written to `--p` and passed to onProgress.
+ * `deps` must change whenever a different element ends up on `ref` (e.g. a layout that switches
+ * after hydration), otherwise the listener stays bound to the element of the first render.
+ */
+export function useSectionProgress(onProgress, deps = []) {
     const ref = useRef(null);
     const cb = useRef(onProgress);
     useEffect(() => { cb.current = onProgress; });
@@ -85,33 +109,27 @@ export function useSectionProgress(onProgress) {
         window.addEventListener("scroll", on, { passive: true });
         window.addEventListener("resize", on);
         return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
-    }, []);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, deps);
     return ref;
 }
 
-export function useMedia(query) {
-    const [m, setM] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
-    useEffect(() => {
-        const mq = window.matchMedia(query);
-        const on = () => setM(mq.matches);
-        on();
-        mq.addEventListener?.("change", on);
-        return () => mq.removeEventListener?.("change", on);
-    }, [query]);
-    return m;
-}
 
+const themeListeners = new Set();
+const themeStore = {
+    subscribe: (cb) => { themeListeners.add(cb); return () => themeListeners.delete(cb); },
+    get: () => document.documentElement.dataset.theme || "system",
+};
 export function useTheme() {
-    const get = () => document.documentElement.dataset.theme || "system";
-    const [theme, setThemeState] = useState(get);
+    const theme = useSyncExternalStore(themeStore.subscribe, themeStore.get, () => "system");
+    const systemDark = useMedia("(prefers-color-scheme: dark)");
     const setTheme = useCallback((t) => {
         if (t === "system") delete document.documentElement.dataset.theme;
         else document.documentElement.dataset.theme = t;
         try { t === "system" ? localStorage.removeItem("gdgc-theme") : localStorage.setItem("gdgc-theme", t); } catch { /* storage unavailable */ }
-        setThemeState(t);
+        themeListeners.forEach((cb) => cb());
     }, []);
-    const isDark = () =>
-        theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const isDark = () => theme === "dark" || (theme === "system" && systemDark);
     return { theme, setTheme, isDark };
 }
 

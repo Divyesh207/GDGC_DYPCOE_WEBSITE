@@ -9,7 +9,7 @@ const PRINCIPLES = [
     { id: "contrast", label: "Contrast", tip: "Text needs enough contrast to read. Low-contrast text is hard for everyone." },
 ];
 const FONTS = [
-    { id: "sans", label: "Instrument Sans", stack: "'Instrument Sans', system-ui, sans-serif", kind: "sans" },
+    { id: "sans", label: "Instrument Sans", stack: "'Instrument Sans Variable', system-ui, sans-serif", kind: "sans" },
     { id: "serif", label: "Georgia", stack: "Georgia, 'Times New Roman', serif", kind: "serif" },
     { id: "mono", label: "JetBrains Mono", stack: "'JetBrains Mono', ui-monospace, monospace", kind: "mono" },
     { id: "slab", label: "Rockwell", stack: "Rockwell, 'Roboto Slab', 'Courier New', serif", kind: "slab" },
@@ -27,10 +27,12 @@ function Poster({ on, palette, heading, body }) {
     const accent = palette ? palette[1] : "#E8B43A";
     const tx = on.contrast ? textOn(bg).color : "#B9B39A";
     return (
-        <div className={`poster ${Object.entries(on).filter(([, v]) => v).map(([k]) => "is-" + k).join(" ")}`}
+        // The poster starts with poor contrast on purpose (fixing it is the exercise), so assistive
+        // tech gets one description of it instead of its deliberately hard-to-read text.
+        <div role="img" aria-label={`Sample workshop poster, Build with Gemini, ${on.contrast ? "with readable contrast" : "with low-contrast text"}`} className={`poster ${Object.entries(on).filter(([, v]) => v).map(([k]) => "is-" + k).join(" ")}`}
             style={{ "--bg": bg, "--accent": accent, "--tx": tx, "--hf": heading?.stack, "--bf": body?.stack }}>
             <span className="poster__tag">Workshop · Free</span>
-            <h4 className="poster__title">Build with Gemini</h4>
+            <p className="poster__title">Build with Gemini</p>
             <p className="poster__meta">Sat 14 Feb · 3 PM · Shantai Auditorium</p>
             <p className="poster__body">Make your first AI app in an afternoon. Laptops required, no experience needed.</p>
             <span className="poster__cta" style={{ background: accent, color: textOn(accent).color }}>RSVP on GDG community</span>

@@ -2,16 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ALL_DOMAINS, DOMAIN_BLURBS } from "@/data/site";
 import { verifiedEvents, formatDate } from "@/data/events";
+import { scrollToEl } from "@/context/ScrollContext";
 
 const SECTIONS = [
     ["forces", "Four Forces", "Build, Explore, Innovate, Connect"],
     ["about", "Who we are", "The chapter in numbers and what members get"],
     ["playground", "Our teams", "Try what each of the eleven teams does"],
-    ["find-your-team", "Find your team", "Three questions to find where you fit"],
     ["faq", "FAQ", "How to join, cost, eligibility"],
     ["contact", "Contact", "Email and official social accounts"],
-    ["events", "Events", "Upcoming and past events"],
-    ["story", "Story", "The chapter commit graph"],
     ["people", "People", "Organisers and leads"],
     ["join", "Make your badge", "A shareable member badge"],
 ];
@@ -29,16 +27,19 @@ export default function CommandPalette({ onClose }) {
         const section = (id) => () => {
             if (pathname === "/") {
                 const el = document.getElementById(id);
-                if (window.__lenis) window.__lenis.scrollTo(el, { offset: -72 }); else el?.scrollIntoView({ behavior: "smooth" });
+                scrollToEl(el);
             } else navigate(`/#${id}`);
         };
         return [
             ...SECTIONS.map(([id, t, d]) => ({ group: "Sections", title: t, desc: d, run: section(id), c: "#4285F4" })),
             ...ALL_DOMAINS.map((d) => ({ group: "Teams", title: d.name, desc: DOMAIN_BLURBS[d.id], run: go(d.path), c: d.color })),
-            ...verifiedEvents().map((e) => ({ group: "Events", title: e.title, desc: formatDate(e.date), run: go("/allEvents"), c: "#34A853" })),
+            ...verifiedEvents().map((e) => ({ group: "Events", title: e.title, desc: formatDate(e.date), run: go(`/events/${e.id}`), c: "#34A853" })),
             { group: "Pages", title: "About the chapter", desc: "GDG on Campus programme", run: go("/about"), c: "#9AA0AC" },
-            { group: "Pages", title: "All events", desc: "Event archive", run: go("/allEvents"), c: "#9AA0AC" },
-            { group: "Pages", title: "Event registration", desc: "Registration form", run: go("/event-registration"), c: "#9AA0AC" },
+            { group: "Pages", title: "All teams", desc: "The eleven teams and the team finder", run: go("/teams"), c: "#9AA0AC" },
+            { group: "Pages", title: "Find your team", desc: "Three questions to find where you fit", run: go("/teams#find-your-team"), c: "#9AA0AC" },
+            { group: "Pages", title: "Events", desc: "Upcoming and past events", run: go("/events"), c: "#9AA0AC" },
+            { group: "Pages", title: "Register for an event", desc: "How RSVPs work", run: go("/event-registration"), c: "#9AA0AC" },
+            { group: "Pages", title: "Chapter story", desc: "The chapter commit graph", run: go("/about#story"), c: "#9AA0AC" },
             { group: "Actions", title: "Toggle X-ray mode", desc: "See component outlines (or press X)", run: () => document.documentElement.classList.toggle("xray"), c: "#FBBC04" },
         ];
     }, [navigate, pathname]);

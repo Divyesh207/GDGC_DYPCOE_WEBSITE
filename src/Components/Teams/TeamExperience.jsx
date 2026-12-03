@@ -30,7 +30,7 @@ export default function TeamExperience({ domain, compact = false }) {
                 <span className="try__badge t-mono">Try it · about 10 seconds</span>
                 <p>{content.try}</p>
             </div>
-            <div className="try__stage">
+            <div className="try__stage" data-xp={content.experience}>
                 {inView ? (
                     <Suspense fallback={<div className="try__wait t-mono">loading…</div>}><Comp /></Suspense>
                 ) : <div className="try__wait" />}

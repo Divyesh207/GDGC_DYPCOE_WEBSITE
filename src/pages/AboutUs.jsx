@@ -1,5 +1,9 @@
 import { Link } from "react-router-dom";
-import { Btn, EmptyState } from "@/Components/brand/Brand";
+import { Btn } from "@/Components/brand/Brand";
+import CommitGraph from "@/Components/Home/CommitGraph";
+import ProjectShowcase from "@/Components/Projects/ProjectShowcase";
+import { PROJECTS } from "@/data/projects";
+import "@/Components/Home/home.css";
 import { ABOUT_TEXT, ALL_DOMAINS, CHAPTER, PULSE, SOCIALS } from "@/data/site";
 import { ORGANISERS, PREVIOUS_ORGANISERS } from "@/data/team";
 import { TEAM_CONTENT } from "@/data/teams";
@@ -12,13 +16,18 @@ const PROGRAMME = [
     ["Visibility and inspiration", "The community is a place to show prototypes and to meet people whose work inspires you."],
 ];
 
+function ProjectsBand() {
+    if (!PROJECTS.length) return null;
+    return <section className="band"><div className="wrap"><ProjectShowcase /></div></section>;
+}
+
 export default function AboutUs() {
     const ref = useReveal();
     return (
         <div className="page about" ref={ref}>
             <section className="wrap">
                 <header className="page-hero">
-                    <nav className="crumbs t-mono" aria-label="Breadcrumb"><Link to="/">home</Link><span>/</span><span>about</span></nav>
+                    <nav className="crumbs t-mono" aria-label="Breadcrumb"><Link to="/">home</Link><span aria-hidden="true">/</span><span aria-current="page">about</span></nav>
                     <h1 className="t-display">About GDGC DYPCOE</h1>
                     <p className="t-body-l">{ABOUT_TEXT}</p>
                 </header>
@@ -38,7 +47,7 @@ export default function AboutUs() {
                         <p className="t-body-l">Today the chapter has <b>{PULSE.memberCount.toLocaleString("en-IN")} members</b> on its GDG community page (as of {PULSE.memberCountAsOf}).</p>
                         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                             <Btn href={CHAPTER.communityUrl}>Become a member (free)</Btn>
-                            <Btn to="/#playground" variant="secondary">Explore the teams</Btn>
+                            <Btn to="/teams" variant="secondary">Explore the teams</Btn>
                         </div>
                     </div>
                 </div>
@@ -87,22 +96,9 @@ export default function AboutUs() {
                 </div>
             </section>
 
-            <section className="band">
-                <div className="wrap about__grid2">
-                    <div className="reveal">
-                        <h2 className="t-h2">Projects by members</h2>
-                        <EmptyState title="Project showcase coming soon">
-                            We’re collecting projects members have built. Built something with the chapter? Tell us on {SOCIALS[0].label} ({SOCIALS[0].handle}).
-                        </EmptyState>
-                    </div>
-                    <div className="reveal">
-                        <h2 className="t-h2">Member stories</h2>
-                        <EmptyState title="Stories coming soon">
-                            We’ll share members’ own words about the chapter here, with their permission. We don’t write testimonials for people.
-                        </EmptyState>
-                    </div>
-                </div>
-            </section>
+            <CommitGraph />
+
+            <ProjectsBand />
 
             <section className="band band--tint">
                 <div className="wrap about__cta reveal">
