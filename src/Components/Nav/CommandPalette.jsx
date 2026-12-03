@@ -10,7 +10,7 @@ const SECTIONS = [
     ["playground", "Our teams", "Try what each of the eleven teams does"],
     ["faq", "FAQ", "How to join, cost, eligibility"],
     ["contact", "Contact", "Email and official social accounts"],
-    ["people", "People", "Organisers and leads"],
+    ["people", "People", "Chapter lead, co-leads and team leads"],
     ["join", "Make your badge", "A shareable member badge"],
 ];
 

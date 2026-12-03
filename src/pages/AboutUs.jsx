@@ -70,7 +70,7 @@ export default function AboutUs() {
 
             <section className="band band--tint">
                 <div className="wrap">
-                    <h2 className="t-h1 reveal" style={{ marginTop: 0 }}>Organisers</h2>
+                    <h2 className="t-h1 reveal" style={{ marginTop: 0 }}>Lead and co-leads</h2>
                     <ul className="about__people reveal">
                         {ORGANISERS.map((o) => (
                             <li key={o.id} style={{ "--c": o.strapColor }}>

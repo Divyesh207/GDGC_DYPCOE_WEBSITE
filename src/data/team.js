@@ -1,9 +1,9 @@
-/** Organisers (from the original team section). Photos are optimised copies in /public/img. */
+/** Chapter lead and co-leads (from the original team section). Photos are optimised copies in /public/img. */
 export const ORGANISERS = [
     {
         id: "tejas",
         name: "Tejas Babar",
-        role: "GDG Organizer",
+        role: "GDG Lead",
         strapColor: "#4285F4",
         photo: "/img/tejas-720.webp",
         backImage: "/cards/card-1-back.svg",
@@ -13,7 +13,7 @@ export const ORGANISERS = [
     {
         id: "sharayu",
         name: "Sharayu Shelke",
-        role: "GDG Co-Organizer",
+        role: "GDG Co-Lead",
         strapColor: "#EA4335",
         photo: "/img/sharayu-720.webp",
         backImage: "/cards/card-2-back.svg",
@@ -23,7 +23,7 @@ export const ORGANISERS = [
     {
         id: "viraj",
         name: "Viraj Patil",
-        role: "GDG Co-Organizer",
+        role: "GDG Co-Lead",
         strapColor: "#34A853",
         photo: "/img/viraj-720.webp",
         backImage: "/cards/card-3-back.svg",
